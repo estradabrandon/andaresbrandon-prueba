@@ -415,11 +415,46 @@ function calcularCaballero(unidades){
     };
 }
 
+/* 2. Números de Buffer y Piso animados: suben contando en vez de saltar.
+   Guarda la animación en curso de cada elemento para cancelarla si el
+   usuario sigue escribiendo. Respeta prefers-reduced-motion. */
+const animacionesNumeros = new Map();
+function animarNumero(el, valorFinal) {
+    if (!el) return;
+    const destino = isFinite(valorFinal) ? valorFinal : 0;
+    const animacionPrevia = animacionesNumeros.get(el);
+    if (animacionPrevia) cancelAnimationFrame(animacionPrevia);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = destino;
+        return;
+    }
+    const inicio = Number(el.textContent) || 0;
+    if (inicio === destino) {
+        el.textContent = destino;
+        return;
+    }
+    const duracion = 450;
+    let tiempoInicio = null;
+    function paso(tiempo) {
+        if (tiempoInicio === null) tiempoInicio = tiempo;
+        const progreso = Math.min((tiempo - tiempoInicio) / duracion, 1);
+        const suavizado = 1 - Math.pow(1 - progreso, 3);
+        el.textContent = Math.round(inicio + (destino - inicio) * suavizado);
+        if (progreso < 1) {
+            animacionesNumeros.set(el, requestAnimationFrame(paso));
+        } else {
+            el.textContent = destino;
+            animacionesNumeros.delete(el);
+        }
+    }
+    animacionesNumeros.set(el, requestAnimationFrame(paso));
+}
+
 // Actualiza los números visuales en pantalla
 function actualizarCantidades(tab, side, unidades) {
     let calcs = side === 'senora' ? calcularSenora(unidades) : calcularCaballero(unidades);
-    document.getElementById(`${side}-buffer-${tab}`).textContent = isFinite(calcs.buffer) ? calcs.buffer : 0;
-    document.getElementById(`${side}-piso-${tab}`).textContent = isFinite(calcs.piso) ? calcs.piso : 0;
+    animarNumero(document.getElementById(`${side}-buffer-${tab}`), calcs.buffer);
+    animarNumero(document.getElementById(`${side}-piso-${tab}`), calcs.piso);
 }
 
 // Suma España y México y lo manda a Total
@@ -920,4 +955,50 @@ if(btnGuardarAco) {
     });
 }
 
+});
+/* =========================================
+   MEJORAS DINÁMICAS (SOLO PRUEBAS)
+   1. Animación al bajar (scroll reveal)
+   4. Confirmación visual al guardar PDF
+   ========================================= */
+
+/* 1. Scroll reveal: cada sección entra con un deslizamiento suave
+   cuando llega a la pantalla. Si el navegador no soporta
+   IntersectionObserver, se muestra todo de inmediato. */
+(function scrollReveal() {
+    const secciones = document.querySelectorAll('main, #section-qr, #manual-section, #section-analisis, #section-recarga, #section-aco');
+    if (!secciones.length) return;
+    secciones.forEach(seccion => seccion.classList.add('reveal'));
+    if (!('IntersectionObserver' in window)) {
+        secciones.forEach(seccion => seccion.classList.add('visible'));
+        return;
+    }
+    const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach(entrada => {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('visible');
+                observador.unobserve(entrada.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    secciones.forEach(seccion => observador.observe(seccion));
+})();
+
+/* 4. Confirmación al guardar PDF: el botón dice "Generando…",
+   luego "✓ PDF listo" y vuelve a su texto original. No cambia
+   nada del PDF, solo da feedback visible al tocarlo. */
+['btn-guardar-pdf', 'btn-guardar-analisis', 'btn-guardar-aco'].forEach(idBoton => {
+    const boton = document.getElementById(idBoton);
+    if (!boton) return;
+    boton.addEventListener('click', () => {
+        if (boton.disabled) return;
+        const textoOriginal = boton.textContent;
+        boton.disabled = true;
+        boton.textContent = 'Generando…';
+        setTimeout(() => { boton.textContent = '✓ PDF listo'; }, 900);
+        setTimeout(() => {
+            boton.textContent = textoOriginal;
+            boton.disabled = false;
+        }, 2200);
+    });
 });

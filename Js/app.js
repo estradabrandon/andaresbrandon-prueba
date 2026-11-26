@@ -433,7 +433,8 @@ function animarNumero(el, valorFinal) {
         el.textContent = destino;
         return;
     }
-    const duracion = 450;
+    const duracion = 800;
+    el.classList.add('numero-cambia');
     let tiempoInicio = null;
     function paso(tiempo) {
         if (tiempoInicio === null) tiempoInicio = tiempo;
@@ -444,6 +445,7 @@ function animarNumero(el, valorFinal) {
             animacionesNumeros.set(el, requestAnimationFrame(paso));
         } else {
             el.textContent = destino;
+            el.classList.remove('numero-cambia');
             animacionesNumeros.delete(el);
         }
     }

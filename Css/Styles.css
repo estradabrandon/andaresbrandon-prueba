@@ -582,8 +582,8 @@ input:checked + .season-slider .label-invierno { color: #000000; }
    transparentes, y aparecen con un deslizamiento suave. */
 .reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
     will-change: opacity, transform;
 }
 .reveal.visible {
@@ -627,4 +627,16 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     .btn-guardar, .btn-counter, .tab-btn, .flip-card {
         transition: none;
     }
+}
+
+/* 2. Números de Buffer y Piso: se agrandan y se ponen verdes un
+   instante al cambiar, para que el conteo se note aunque el
+   número sea chico (de 0 a 6, por ejemplo). */
+.card-title3 {
+    transition: transform 0.2s ease, color 0.2s ease;
+    display: inline-block;
+}
+.card-title3.numero-cambia {
+    transform: scale(1.3);
+    color: var(--accent);
 }

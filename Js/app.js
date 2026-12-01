@@ -1004,3 +1004,254 @@ if(btnGuardarAco) {
         }, 2200);
     });
 });
+
+/* =========================================
+   CONTEO A DETALLE (SOLO PRUEBAS) — conteo-detalle-logic
+   1 bulto = 1.2 cubetas. Reparto 60% Buffer / 40% Piso.
+   Plegables Buffer = ceil(cubetas Buffer / 5)
+   Plegables Piso = ceil(cubetas Piso / 4)
+   Los plegables se redondean hacia arriba para que el
+   material nunca se quede corto. No toca la fórmula
+   del Conteo simple.
+   ========================================= */
+(function conteoDetalle() {
+    var CUBETAS_POR_BULTO = 1.2;
+    var PCT_BUFFER = 0.6;
+    var PCT_PISO = 0.4;
+    var CUBETAS_BUFFER_PLEGABLE = 5;
+    var CUBETAS_PISO_PLEGABLE = 4;
+
+    var modoBtns = document.querySelectorAll('.modo-btn');
+    var conteoSimple = document.getElementById('conteo-simple');
+    var conteoDetalle = document.getElementById('conteo-detalle');
+    var notaSimple = document.getElementById('modo-nota-simple');
+    var notaDetalle = document.getElementById('modo-nota-detalle');
+    var seasonSwitch = document.querySelector('.season-switch-container');
+    if (!modoBtns.length || !conteoSimple || !conteoDetalle) return;
+
+    /* Contador por sección para numerar los albaranes nuevos: 1, 2, 3... */
+    var contadores = { senora: 0, caballero: 0 };
+
+    function formatearCubetas(v) {
+        return (Math.round(v * 10) / 10).toFixed(1);
+    }
+
+    function crearFilaAlbaran(seccion) {
+        contadores[seccion] += 1;
+        var fila = document.createElement('div');
+        fila.className = 'albaran-row';
+        fila.innerHTML =
+            '<div class="albaran-campo">' +
+                '<label>Nº albarán</label>' +
+                '<input class="albaran-numero" type="text" inputmode="text" value="' + contadores[seccion] + '" aria-label="Número de albarán">' +
+            '</div>' +
+            '<div class="albaran-campo">' +
+                '<label>Bultos</label>' +
+                '<input class="albaran-bultos" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Número de bultos">' +
+            '</div>' +
+            '<div class="albaran-campo">' +
+                '<label>Origen</label>' +
+                '<select class="albaran-origen" aria-label="Origen">' +
+                    '<option value="espana">España</option>' +
+                    '<option value="mexico">México</option>' +
+                '</select>' +
+            '</div>' +
+            '<div class="albaran-campo">' +
+                '<label>Producto</label>' +
+                '<select class="albaran-producto" aria-label="Producto">' +
+                    '<option value="paqueteria">Paquetería</option>' +
+                    '<option value="cuelga">Cuelga</option>' +
+                    '<option value="calzado">Calzado</option>' +
+                '</select>' +
+            '</div>' +
+            '<button type="button" class="albaran-quitar" aria-label="Quitar albarán">×</button>';
+        fila.querySelectorAll('input, select').forEach(function (el) {
+            el.addEventListener('input', recalcular);
+            el.addEventListener('change', recalcular);
+        });
+        fila.querySelector('.albaran-quitar').addEventListener('click', function () {
+            fila.remove();
+            recalcular();
+        });
+        return fila;
+    }
+
+    function leerSeccion(seccion) {
+        var bultos = 0, bultosEspana = 0, bultosMexico = 0;
+        document.querySelectorAll('#albaranes-' + seccion + ' .albaran-row').forEach(function (fila) {
+            var n = Number(fila.querySelector('.albaran-bultos').value) || 0;
+            if (n < 0) n = 0;
+            var origen = fila.querySelector('.albaran-origen').value;
+            bultos += n;
+            if (origen === 'espana') bultosEspana += n;
+            else bultosMexico += n;
+        });
+        var cubetas = bultos * CUBETAS_POR_BULTO;
+        var cubetasBuffer = cubetas * PCT_BUFFER;
+        var cubetasPiso = cubetas * PCT_PISO;
+        return {
+            bultos: bultos,
+            bultosEspana: bultosEspana,
+            bultosMexico: bultosMexico,
+            cubetas: cubetas,
+            cubetasBuffer: cubetasBuffer,
+            cubetasPiso: cubetasPiso,
+            buffer: Math.ceil(cubetasBuffer / CUBETAS_BUFFER_PLEGABLE),
+            piso: Math.ceil(cubetasPiso / CUBETAS_PISO_PLEGABLE)
+        };
+    }
+
+    function pintar(id, valor) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = valor;
+    }
+
+    function recalcular() {
+        var s = leerSeccion('senora');
+        var c = leerSeccion('caballero');
+        pintar('detalle-senora-buffer', s.buffer);
+        pintar('detalle-senora-piso', s.piso);
+        pintar('detalle-senora-cubetas', formatearCubetas(s.cubetas));
+        pintar('detalle-senora-cubetas-buffer', formatearCubetas(s.cubetasBuffer));
+        pintar('detalle-senora-cubetas-piso', formatearCubetas(s.cubetasPiso));
+        pintar('detalle-senora-bultos', s.bultos);
+        pintar('detalle-senora-bultos-espana', s.bultosEspana);
+        pintar('detalle-senora-bultos-mexico', s.bultosMexico);
+        pintar('detalle-caballero-buffer', c.buffer);
+        pintar('detalle-caballero-piso', c.piso);
+        pintar('detalle-caballero-cubetas', formatearCubetas(c.cubetas));
+        pintar('detalle-caballero-cubetas-buffer', formatearCubetas(c.cubetasBuffer));
+        pintar('detalle-caballero-cubetas-piso', formatearCubetas(c.cubetasPiso));
+        pintar('detalle-caballero-bultos', c.bultos);
+        pintar('detalle-caballero-bultos-espana', c.bultosEspana);
+        pintar('detalle-caballero-bultos-mexico', c.bultosMexico);
+        var cubetasTotal = s.cubetas + c.cubetas;
+        var cubetasBufferTotal = cubetasTotal * PCT_BUFFER;
+        var cubetasPisoTotal = cubetasTotal * PCT_PISO;
+        pintar('detalle-total-buffer', Math.ceil(cubetasBufferTotal / CUBETAS_BUFFER_PLEGABLE));
+        pintar('detalle-total-piso', Math.ceil(cubetasPisoTotal / CUBETAS_PISO_PLEGABLE));
+        pintar('detalle-total-cubetas', formatearCubetas(cubetasTotal));
+        pintar('detalle-total-cubetas-buffer', formatearCubetas(cubetasBufferTotal));
+        pintar('detalle-total-cubetas-piso', formatearCubetas(cubetasPisoTotal));
+        pintar('detalle-total-bultos', s.bultos + c.bultos);
+    }
+
+    /* Botón "+ Añadir albarán" de cada tarjeta */
+    document.querySelectorAll('.btn-agregar-albaran').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var seccion = btn.dataset.seccion;
+            var lista = document.getElementById('albaranes-' + seccion);
+            if (!lista) return;
+            lista.appendChild(crearFilaAlbaran(seccion));
+            var ultimo = lista.lastElementChild.querySelector('.albaran-bultos');
+            if (ultimo) ultimo.focus();
+        });
+    });
+
+    /* Selector Conteo simple / Conteo a detalle */
+    modoBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            modoBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+            var esDetalle = btn.dataset.modo === 'detalle';
+            conteoSimple.hidden = esDetalle;
+            conteoDetalle.hidden = !esDetalle;
+            if (seasonSwitch) seasonSwitch.style.display = esDetalle ? 'none' : '';
+            if (notaSimple) notaSimple.hidden = esDetalle;
+            if (notaDetalle) notaDetalle.hidden = !esDetalle;
+            if (esDetalle) recalcular();
+        });
+    });
+
+    /* PDF del Conteo a detalle: plegables y cubetas por sección
+       más la lista de albaranes capturados. */
+    var btnPdfDetalle = document.getElementById('btn-guardar-pdf-detalle');
+    if (btnPdfDetalle) {
+        btnPdfDetalle.addEventListener('click', function () {
+            var doc = new window.jspdf.jsPDF();
+            var dateStr = document.getElementById('cm-fecha-hoy') ? document.getElementById('cm-fecha-hoy').textContent : new Date().toLocaleDateString('es-MX');
+            doc.setFillColor(17, 17, 17);
+            doc.rect(0, 0, 210, 45, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(22);
+            doc.text('MATERIAL DE CAMIÓN', 105, 22, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('PULL&BEAR ANDARES 5344   |   Fecha: ' + dateStr, 105, 32, { align: 'center' });
+            doc.setFontSize(10);
+            doc.text('Conteo a detalle · 1 bulto = 1.2 cubetas · 60% Buffer / 40% Piso', 105, 40, { align: 'center' });
+            doc.setTextColor(0, 0, 0);
+            var y = 60;
+            [['senora', 'SEÑORA'], ['caballero', 'CABALLERO']].forEach(function (par) {
+                var seccion = par[0], titulo = par[1];
+                var r = leerSeccion(seccion);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.setFillColor(245, 245, 245);
+                doc.rect(15, y - 7, 180, 12, 'F');
+                doc.text(titulo, 20, y);
+                y += 15;
+                doc.setFontSize(12);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Plegables Buffer: ' + r.buffer + '   ·   Piso: ' + r.piso, 20, y);
+                y += 8;
+                doc.text('Cubetas: ' + formatearCubetas(r.cubetas) + '  (Buffer ' + formatearCubetas(r.cubetasBuffer) + ' · Piso ' + formatearCubetas(r.cubetasPiso) + ')', 20, y);
+                y += 8;
+                doc.text('Bultos: ' + r.bultos + '  (' + r.bultosEspana + ' España · ' + r.bultosMexico + ' México)', 20, y);
+                y += 14;
+            });
+            var totalCubetas = leerSeccion('senora').cubetas + leerSeccion('caballero').cubetas;
+            var totalBuffer = Math.ceil((totalCubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE);
+            var totalPiso = Math.ceil((totalCubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.text('TOTAL GENERAL:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas), 20, y);
+            y += 16;
+            var filas = [];
+            ['senora', 'caballero'].forEach(function (seccion) {
+                document.querySelectorAll('#albaranes-' + seccion + ' .albaran-row').forEach(function (fila) {
+                    filas.push([
+                        fila.querySelector('.albaran-numero').value || '-',
+                        seccion === 'senora' ? 'Señora' : 'Caballero',
+                        fila.querySelector('.albaran-origen').value === 'espana' ? 'España' : 'México',
+                        { paqueteria: 'Paquetería', cuelga: 'Cuelga', calzado: 'Calzado' }[fila.querySelector('.albaran-producto').value],
+                        fila.querySelector('.albaran-bultos').value || '0'
+                    ]);
+                });
+            });
+            if (filas.length) {
+                doc.autoTable({
+                    startY: y,
+                    head: [['Nº albarán', 'Sección', 'Origen', 'Producto', 'Bultos']],
+                    body: filas,
+                    theme: 'grid',
+                    headStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
+                    bodyStyles: { halign: 'center', textColor: [40, 40, 40] },
+                    margin: { left: 15, right: 15 },
+                    styles: { fontSize: 10, cellPadding: 3, lineColor: [220, 220, 220] }
+                });
+            }
+            doc.setFontSize(10);
+            doc.setTextColor(150, 150, 150);
+            doc.text('Generado automáticamente desde Procesos P&B App', 105, 282, { align: 'center' });
+            doc.text('Diseñado y desarrollado por Brandon Estrada.', 105, 288, { align: 'center' });
+            var textoOriginal = btnPdfDetalle.textContent;
+            btnPdfDetalle.disabled = true;
+            btnPdfDetalle.textContent = 'Generando…';
+            doc.save('Material_Camion_Detalle_' + dateStr.replace(/\//g, '-') + '.pdf');
+            setTimeout(function () { btnPdfDetalle.textContent = '✓ PDF listo'; }, 900);
+            setTimeout(function () {
+                btnPdfDetalle.textContent = textoOriginal;
+                btnPdfDetalle.disabled = false;
+            }, 2200);
+        });
+    }
+
+    /* Una fila inicial por sección para que el formulario
+       ya se vea listo al entrar al detalle. */
+    ['senora', 'caballero'].forEach(function (seccion) {
+        var lista = document.getElementById('albaranes-' + seccion);
+        if (lista) lista.appendChild(crearFilaAlbaran(seccion));
+    });
+    recalcular();
+})();

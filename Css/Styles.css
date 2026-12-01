@@ -932,3 +932,30 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     color: #ffffff;
 }
 .seccion-btn:active { transform: scale(0.97); }
+
+/* =========================================
+   CORRECCIÓN (SOLO PRUEBAS): números de
+   Buffer/Piso en tarjetas blancas.
+   La regla base de .card-title2/.card-title3 es
+   blanca (para las tarjetas oscuras) y en las
+   tarjetas blancas de Señora/Caballero, tanto en
+   Conteo simple como en Conteo a detalle, los
+   números no se leían. Se fuerza negro aquí,
+   después de todas las reglas anteriores. El
+   :not(.numero-cambia) conserva el pop verde de
+   la animación de conteo en el Conteo simple.
+   La tarjeta negra "Total general" del detalle
+   (.detalle-total) no se toca: sigue en blanco.
+   ========================================= */
+.simple-card .card-title2,
+.simple-card .card-title3:not(.numero-cambia),
+.detalle-card .card-title2,
+.detalle-card .card-title3:not(.numero-cambia) { color: #000000; }
+
+/* TOTAL del Conteo simple: es una suma automática
+   de España + México, no un campo de captura. */
+.simple-input[readonly] {
+    background: rgba(0, 0, 0, 0.04);
+    cursor: default;
+}
+.simple-input[readonly]:focus { box-shadow: none; }

@@ -425,6 +425,9 @@ function syncTotales(side) {
 // Escucha cada vez que se escribe en un input
 document.querySelectorAll('.calc-input').forEach(input => {
     input.addEventListener('input', (e) => {
+        /* El TOTAL es solo lectura (suma de España + México):
+           no se captura ahí, así que se ignoran sus eventos. */
+        if (e.target.readOnly) return;
         e.target.value = e.target.value.replace(/[^0-9.]/g,''); // Evita letras
         const val = Number(e.target.value) || 0;
         const tab = e.target.dataset.tab;
@@ -998,6 +1001,11 @@ if(btnGuardarAco) {
         contadores[seccion] += 1;
         var fila = document.createElement('div');
         fila.className = 'albaran-row';
+        /* Guarda el número automático (1, 2, 3…) para saber
+           después si la fila sigue sin capturar: una fila con
+           el número automático sin editar, 0 bultos y 0
+           unidades es la fila inicial vacía y no va al PDF. */
+        fila.dataset.numeroAuto = String(contadores[seccion]);
         fila.innerHTML =
             '<div class="albaran-campo">' +
                 '<label>Nº albarán</label>' +
@@ -1056,6 +1064,7 @@ if(btnGuardarAco) {
             if (unidades < 0) unidades = 0;
             filas.push({
                 numero: fila.querySelector('.albaran-numero').value || '-',
+                numeroAuto: fila.dataset.numeroAuto || '',
                 seccion: seccion,
                 origen: fila.querySelector('.albaran-origen').value,
                 producto: fila.querySelector('.albaran-producto').value,
@@ -1238,13 +1247,21 @@ if(btnGuardarAco) {
             y += 10;
 
             /* --- Tablas por origen --- */
+            /* Una fila está vacía si no tiene número útil (sigue
+               con el número automático 1, 2, 3… sin editar),
+               0 bultos y 0 unidades: es la fila inicial sin
+               capturar y no va al PDF. */
+            function filaAlbaranVacia(f) {
+                var sinNumeroUtil = !f.numero || f.numero === '-' || f.numero === f.numeroAuto;
+                return sinNumeroUtil && f.bultos === 0 && f.unidades === 0;
+            }
             var nombresProducto = { paqueteria: 'Paquetería', cuelga: 'Cuelga', calzado: 'Calzado' };
             [['espana', 'ESPAÑA'], ['mexico', 'MÉXICO']].forEach(function (origenPar) {
                 var origen = origenPar[0], tituloOrigen = origenPar[1];
                 var filasOrigen = [];
                 ['senora', 'caballero'].forEach(function (seccion) {
                     leerAlbaranes(seccion).forEach(function (f) {
-                        if (f.origen === origen) filasOrigen.push(f);
+                        if (f.origen === origen && !filaAlbaranVacia(f)) filasOrigen.push(f);
                     });
                 });
                 doc.setFont('helvetica', 'bold');

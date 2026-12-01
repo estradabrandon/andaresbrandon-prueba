@@ -1396,7 +1396,9 @@ if(btnGuardarAco) {
             doc.text('Conteo a detalle', 105, 40, { align: 'center' });
             doc.setTextColor(0, 0, 0);
 
-            /* --- Totales de plegables por sección, en grande --- */
+            /* --- Plegables por sección, en grande: el desglose
+               Buffer / Piso es lo protagonista; el total queda
+               como dato pequeño debajo. --- */
             var resS = leerSeccion('senora');
             var resC = leerSeccion('caballero');
             var y = 58;
@@ -1405,17 +1407,38 @@ if(btnGuardarAco) {
                 var totalPlegables = r.buffer + r.piso;
                 doc.setFillColor(245, 245, 245);
                 doc.setDrawColor(220, 220, 220);
-                doc.roundedRect(x, y, 85, 38, 3, 3, 'FD');
+                doc.roundedRect(x, y, 85, 48, 3, 3, 'FD');
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
-                doc.text('TOTAL PLEGABLES ' + titulo, x + 42.5, y + 9, { align: 'center' });
-                doc.setFontSize(26);
-                doc.text(String(totalPlegables), x + 42.5, y + 26, { align: 'center' });
-                doc.setFontSize(11);
+                doc.text('TOTAL PLEGABLES ' + titulo, x + 42.5, y + 8, { align: 'center' });
+                /* Separador vertical entre Buffer y Piso. */
+                doc.setDrawColor(200, 200, 200);
+                doc.line(x + 42.5, y + 14, x + 42.5, y + 40);
+                /* Buffer, a la izquierda, con su número en grande. */
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.text('BUFFER', x + 21.25, y + 19, { align: 'center' });
+                doc.setFontSize(22);
+                doc.text(String(r.buffer), x + 21.25, y + 31, { align: 'center' });
                 doc.setFont('helvetica', 'normal');
-                doc.text('Buffer ' + r.buffer + '  ·  Piso ' + r.piso, x + 42.5, y + 34, { align: 'center' });
+                doc.setFontSize(8);
+                doc.text('plegables', x + 21.25, y + 38, { align: 'center' });
+                /* Piso, a la derecha, con su número en grande. */
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.text('PISO', x + 63.75, y + 19, { align: 'center' });
+                doc.setFontSize(22);
+                doc.text(String(r.piso), x + 63.75, y + 31, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.text('plegables', x + 63.75, y + 38, { align: 'center' });
+                /* Total, como dato pequeño debajo. */
+                doc.setFontSize(9);
+                doc.setTextColor(100, 100, 100);
+                doc.text('Total ' + totalPlegables + ' plegables', x + 42.5, y + 45, { align: 'center' });
+                doc.setTextColor(0, 0, 0);
             });
-            y += 46;
+            y += 56;
             var totalCubetas = resS.cubetas + resC.cubetas;
             var totalBuffer = Math.ceil((totalCubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE);
             var totalPiso = Math.ceil((totalCubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE);

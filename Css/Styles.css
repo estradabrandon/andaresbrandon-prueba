@@ -731,7 +731,16 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     position: relative;
     margin-bottom: 10px;
     /* La altura la pone el JS (altura de la carta actual). */
+    /* Sin esto el navegador se queda el deslizamiento
+       horizontal como scroll y el gesto del carrusel no
+       llega: el scroll vertical de la página sigue
+       funcionando, el horizontal es del carrusel. */
+    touch-action: pan-y;
 }
+/* Mientras se arrastra la carta, sin transición para que
+   siga al dedo sin retraso; al soltar vuelve la animación. */
+.albaranes-lista.carrusel-arrastrando .albaran-row { transition: none; }
+.albaranes-lista.carrusel-arrastrando .albaran-row.carrusel-actual { cursor: grabbing; }
 .albaran-row {
     position: absolute;
     top: 0;

@@ -1240,33 +1240,84 @@ if(btnGuardarAco) {
         });
     });
 
-    /* Deslizar sobre el carrusel: hacia la izquierda avanza a
-       la siguiente carta; hacia la derecha recupera la
-       anterior. El gesto no se propaga al cambio de sección. */
+    /* Deslizar la carta del carrusel: la carta sigue al dedo
+       mientras se arrastra y al soltar cambia si el
+       deslizamiento fue suficiente; si fue muy corto, vuelve
+       a su lugar. Dirección que pidió Brandon: deslizar la
+       hoja hacia la derecha AVANZA al siguiente albarán y
+       hacia la izquierda REGRESA al anterior. Los botones,
+       los puntos y el contador se mantienen y se actualizan
+       igual. El gesto no se propaga al cambio de sección.
+       El gesto viejo solo escuchaba touchend y sin
+       touch-action el navegador se quedaba el deslizamiento
+       como scroll (disparaba touchcancel en lugar de
+       touchend), así que en el celular nunca cambiaba. */
     document.querySelectorAll('.albaranes-lista').forEach(function (lista) {
-        var xInicio = null, yInicio = null;
-        lista.addEventListener('touchstart', function (e) {
-            e.stopPropagation();
-            var t = e.changedTouches[0];
-            xInicio = t.clientX;
-            yInicio = t.clientY;
-        }, { passive: true });
-        lista.addEventListener('touchend', function (e) {
-            e.stopPropagation();
-            if (xInicio === null) return;
-            var t = e.changedTouches[0];
-            var dx = t.clientX - xInicio;
-            var dy = t.clientY - yInicio;
+        var seccion = lista.id.replace('albaranes-', '');
+        var xInicio = null, yInicio = null, pointerId = null;
+        var arrastrando = false, reclamado = false, huboArrastre = false;
+
+        function cartaActual() {
+            return lista.querySelector('.albaran-row.carrusel-actual');
+        }
+        function soltar(e, cancelado) {
+            if (!arrastrando) return;
+            arrastrando = false;
+            lista.classList.remove('carrusel-arrastrando');
+            if (!reclamado) { xInicio = null; yInicio = null; return; }
+            var dx = e.clientX - xInicio;
             xInicio = null;
             yInicio = null;
-            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-            var seccion = lista.id.replace('albaranes-', '');
             var total = lista.querySelectorAll('.albaran-row').length;
-            indiceCarrusel[seccion] += dx < 0 ? 1 : -1;
-            if (indiceCarrusel[seccion] < 0) indiceCarrusel[seccion] = 0;
-            if (indiceCarrusel[seccion] > total - 1) indiceCarrusel[seccion] = Math.max(0, total - 1);
+            var ancho = lista.clientWidth || 0;
+            var umbral = Math.max(50, Math.min(120, ancho * 0.25));
+            if (!cancelado && Math.abs(dx) >= umbral) {
+                indiceCarrusel[seccion] += dx > 0 ? 1 : -1;
+                if (indiceCarrusel[seccion] < 0) indiceCarrusel[seccion] = 0;
+                if (indiceCarrusel[seccion] > total - 1) indiceCarrusel[seccion] = Math.max(0, total - 1);
+            }
             actualizarCarrusel(seccion);
-        }, { passive: true });
+        }
+
+        /* Los gestos táctiles se detienen aquí para que no
+           lleguen al cambio de sección del contenedor. */
+        lista.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+        lista.addEventListener('touchend', function (e) { e.stopPropagation(); }, { passive: true });
+        lista.addEventListener('touchcancel', function (e) { e.stopPropagation(); }, { passive: true });
+
+        lista.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            xInicio = e.clientX;
+            yInicio = e.clientY;
+            pointerId = e.pointerId;
+            arrastrando = true;
+            reclamado = false;
+            huboArrastre = false;
+        });
+        lista.addEventListener('pointermove', function (e) {
+            if (!arrastrando || e.pointerId !== pointerId) return;
+            var dx = e.clientX - xInicio;
+            var dy = e.clientY - yInicio;
+            if (!reclamado) {
+                if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) {
+                    if (Math.abs(dy) > 10) arrastrando = false;
+                    return;
+                }
+                reclamado = true;
+                lista.classList.add('carrusel-arrastrando');
+                try { lista.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            huboArrastre = true;
+            var carta = cartaActual();
+            if (carta) carta.style.transform = 'translateX(' + dx + 'px) scale(1)';
+        });
+        lista.addEventListener('pointerup', function (e) { soltar(e, false); });
+        lista.addEventListener('pointercancel', function (e) { soltar(e, true); });
+        /* Un arrastre que termina sobre un botón no debe
+           disparar su clic (por ejemplo la × de quitar). */
+        lista.addEventListener('click', function (e) {
+            if (huboArrastre) { e.preventDefault(); e.stopPropagation(); huboArrastre = false; }
+        }, true);
     });
 
     /* Al cambiar el tamaño de la pantalla, la altura del
@@ -1563,8 +1614,10 @@ if(btnGuardarAco) {
             e.stopPropagation();
             if (xInicio === null) return;
             /* Si el gesto empezó agarrando la flecha o la
-               línea, el arrastre ya decide la sección. */
-            if (track.dataset.gestoFlecha === '1') { xInicio = null; yInicio = null; return; }
+               línea, el arrastre ya decide la sección. La marca
+               se consume aquí: terminar() no la borra en el
+               pointerup porque el touchend llega después. */
+            if (track.dataset.gestoFlecha === '1') { xInicio = null; yInicio = null; delete track.dataset.gestoFlecha; return; }
             var t = e.changedTouches[0];
             var dx = t.clientX - xInicio;
             var dy = t.clientY - yInicio;
@@ -1603,7 +1656,14 @@ if(btnGuardarAco) {
             if (!arrastrando) return;
             arrastrando = false;
             track.classList.remove('arrastrando');
-            delete track.dataset.gestoFlecha;
+            /* No borrar la marca todavía: el touchend que sigue
+               al pointerup llega unos ms después y, si la marca
+               ya no está, el gesto de la pista decide de nuevo
+               con el dx del toque y revierte el cambio que el
+               arrastre acaba de hacer (a la derecha es Señora
+               para ese gesto). Se borra sola a los 500 ms y el
+               touchend también la consume al verla. */
+            setTimeout(function () { delete track.dataset.gestoFlecha; }, 500);
             var max = limite();
             var alFinal = max > 0 && parseFloat(flecha.style.left || '0') >= max / 2;
             flecha.style.left = '';

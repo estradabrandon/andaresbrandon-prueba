@@ -337,58 +337,10 @@ sidebar.querySelectorAll("a[data-scroll-to]").forEach(link => {
     });
 });
 
-/* === LÓGICA TABS 3D FLIP === */
-const tabBtnsArr = Array.from(document.querySelectorAll('.tab-btn'));
-const tabs = ['total', 'espana', 'mexico'];
-let currentTabIndex = 0;
-let currentRot = 0;
-let flipTimeout;
-
-tabBtnsArr.forEach((btn, index) => {
-    btn.addEventListener('click', () => {
-    if (index === currentTabIndex) return;
-
-    // Actualizar visual de los botones
-    tabBtnsArr.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    // Calcular dirección. Derecha a Izquierda = girar a la izquierda (-1), Izquierda a Derecha = girar a la derecha (1)
-    const diff = index - currentTabIndex;
-    const direction = diff > 0 ? -1 : 1; 
-    currentRot += direction * 180;
-
-    const targetTabName = tabs[index];
-    clearTimeout(flipTimeout);
-
-    ['senora', 'caballero'].forEach(side => {
-        const targetFace = document.getElementById(`${side}-${targetTabName}`);
-        const inner = document.getElementById(`inner-${side}`);
-
-        // 1. Preparar la cara objetivo para que esté alineada con el contenedor ANTES de girar
-        targetFace.style.display = 'block';
-        targetFace.style.transform = `rotateY(${currentRot}deg)`;
-
-        // Forzar un reflow para que el display:block asiente antes de la transición CSS
-        void targetFace.offsetWidth;
-
-        // 2. Girar el contenedor completo 180 grados
-        inner.style.transform = `rotateY(${currentRot}deg)`;
-    });
-
-    // 3. Limpiar caras ocultas exactamente al terminar la animación (0.8s) para no estorbar
-    flipTimeout = setTimeout(() => {
-        ['senora', 'caballero'].forEach(side => {
-        tabs.forEach((t, i) => {
-            if (i !== index) {
-            document.getElementById(`${side}-${t}`).style.display = 'none';
-            }
-        });
-        });
-    }, 800);
-
-    currentTabIndex = index;
-    });
-});
+/* === TARJETAS SIMPLES: sin flip ni pestañas ===
+   Las tarjetas de Señora / Caballero ahora muestran Total,
+   España y México a la vez, todo a la vista. La lógica de
+   cálculo no cambia. */
 
 // Fórmulas matemáticas
 function redondear(valor){ return Math.round(Number(valor)); }
@@ -1036,6 +988,12 @@ if(btnGuardarAco) {
         return (Math.round(v * 10) / 10).toFixed(1);
     }
 
+    /* Iconos SVG en línea del selector de producto: camiseta =
+       Paquetería, chamarra = Cuelga, botita = Calzado. */
+    var ICONO_CAMISETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>';
+    var ICONO_CHAMARRA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3 4 5l2 4 1.2-.8V19a1 1 0 0 0 1 1h7.6a1 1 0 0 0 1-1V8.2L18 9l2-4-5-2-1.2 2h-3.6L9 3z"/><line x1="12" y1="5" x2="12" y2="20"/></svg>';
+    var ICONO_BOTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h4v8l5.5 2.8a1.5 1.5 0 0 1 .8 1.3V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1.5l3-4.5V3z"/><line x1="5" y1="16" x2="18.3" y2="16"/></svg>';
+
     function crearFilaAlbaran(seccion) {
         contadores[seccion] += 1;
         var fila = document.createElement('div');
@@ -1056,18 +1014,25 @@ if(btnGuardarAco) {
                     '<option value="mexico">México</option>' +
                 '</select>' +
             '</div>' +
-            '<div class="albaran-campo">' +
+            '<div class="albaran-campo albaran-campo-producto">' +
                 '<label>Producto</label>' +
-                '<select class="albaran-producto" aria-label="Producto">' +
-                    '<option value="paqueteria">Paquetería</option>' +
-                    '<option value="cuelga">Cuelga</option>' +
-                    '<option value="calzado">Calzado</option>' +
-                '</select>' +
+                '<div class="producto-opciones" role="group" aria-label="Producto">' +
+                    '<button type="button" class="producto-opcion active" data-producto="paqueteria">' + ICONO_CAMISETA + '<span>Paquetería</span></button>' +
+                    '<button type="button" class="producto-opcion" data-producto="cuelga">' + ICONO_CHAMARRA + '<span>Cuelga</span></button>' +
+                    '<button type="button" class="producto-opcion" data-producto="calzado">' + ICONO_BOTA + '<span>Calzado</span></button>' +
+                '</div>' +
+                '<input type="hidden" class="albaran-producto" value="paqueteria">' +
             '</div>' +
             '<button type="button" class="albaran-quitar" aria-label="Quitar albarán">×</button>';
         fila.querySelectorAll('input, select').forEach(function (el) {
             el.addEventListener('input', recalcular);
             el.addEventListener('change', recalcular);
+        });
+        fila.querySelectorAll('.producto-opcion').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fila.querySelectorAll('.producto-opcion').forEach(function (b) { b.classList.toggle('active', b === btn); });
+                fila.querySelector('.albaran-producto').value = btn.dataset.producto;
+            });
         });
         fila.querySelector('.albaran-quitar').addEventListener('click', function () {
             fila.remove();

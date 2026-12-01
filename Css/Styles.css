@@ -844,3 +844,59 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     margin-bottom: 8px;
 }
 #conteo-detalle .save-btn-container { margin-top: 15px; margin-bottom: 0; }
+
+/* =========================================
+   DISEÑO SIMPLE MATERIAL DE CAMIÓN (SOLO PRUEBAS)
+   Tarjetas planas, sin flip: Total, España y México
+   a la vista en cada tarjeta. No toca fórmulas.
+   ========================================= */
+#conteo-simple .grid { flex-wrap: wrap; }
+.simple-card {
+    flex: 1 1 300px;
+    max-width: 460px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px var(--shadow);
+    margin-bottom: 20px;
+}
+.simple-card-head { position: relative; height: 110px; }
+.simple-card-head img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
+    filter: brightness(0.55); display: block;
+}
+.simple-card-head h2 {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    margin: 0; font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 700;
+    color: #ffffff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); letter-spacing: 1px;
+}
+.simple-origen { padding: 14px 18px 16px; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.simple-card-head + .simple-origen { border-top: none; }
+.simple-origen-titulo {
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px; color: #888888; margin-bottom: 4px;
+}
+.simple-card .ro { display: flex; justify-content: space-between; align-items: center; }
+.simple-card .card-title2, .simple-card .card-title3 { color: #000000; margin-top: 2px; }
+.simple-card .card-title2 { font-size: 22px; }
+.simple-card .card-title3 { font-size: 32px; }
+.simple-card .input-linea {
+    color: #000000; border-bottom: 2px solid rgba(0, 0, 0, 0.3) !important;
+    font-size: 22px; margin-top: 4px;
+}
+.simple-card .input-linea::placeholder { color: rgba(0, 0, 0, 0.4); }
+
+/* Selector de producto con iconos: camiseta = Paquetería,
+   chamarra = Cuelga, botita = Calzado. */
+.albaran-campo-producto { grid-column: 1 / -1; }
+.producto-opciones { display: flex; gap: 6px; }
+.producto-opcion {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px 4px 6px; background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
+    color: #555555; cursor: pointer; transition: all 0.2s ease;
+}
+.producto-opcion svg { width: 28px; height: 28px; }
+.producto-opcion.active { background: #000000; border-color: #000000; color: #ffffff; }
+.producto-opcion:active { transform: scale(0.97); }

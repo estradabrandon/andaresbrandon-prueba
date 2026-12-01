@@ -75,104 +75,56 @@
     <p class="modo-nota" id="modo-nota-simple">Fórmula actual: 70% Buffer / 30% Piso, con divisor por temporada.</p>
     <p class="modo-nota" id="modo-nota-detalle" hidden>Por bultos: 1 bulto = 1.2 cubetas. Reparto 60% Buffer (almacén) / 40% Piso.</p>
   </div>
-  <main class="container-xxl px-3 px-md-4" id="conteo-simple">
-    <div class="tabs-wrapper">
-      <button class="tab-btn active" data-tab="total">Total</button>
-      <button class="tab-btn" data-tab="espana">España</button>
-      <button class="tab-btn" data-tab="mexico">México</button>
-    </div>
-
+    <main class="container-xxl px-3 px-md-4" id="conteo-simple">
     <section class="grid">
-      
-      <div class="flip-card">
-        <div class="flip-card-inner" id="inner-senora" style="transform: rotateY(0deg);">
-          
-          <article class="flip-card-face card" id="senora-total" style="transform: rotateY(0deg); display: block;">
-            <div class="photo"><img alt="Señora" src="https://static.pullandbear.net/assets/public/923e/6268/9cef48938b12/c6cd60b47a10/03245317250-A1M/03245317250-A1M.jpg?ts=1739446871774&w=541&f=auto"/></div>
-            <div class="panel">
-              <div class="row"><div class="card-title">Plegables</div></div>
-              <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="senora-buffer-total">0</div></div>
-              <div class="ro"><div class="card-title2 ">Piso</div><div class="card-title3" id="senora-piso-total">0</div></div>
-              <div class="row"></div>
-              <div class="inputrap"> 
-                <input class="input-linea calc-input" id="senora-input-total" data-side="senora" data-tab="total" inputmode="numeric" placeholder="Unidades"/>
-              </div>
-            </div>
-          </article>
-
-          <article class="flip-card-face card" id="senora-espana" style="transform: rotateY(180deg);">
-            <div class="photo"><img alt="Señora" src="https://static.pullandbear.net/assets/public/923e/6268/9cef48938b12/c6cd60b47a10/03245317250-A1M/03245317250-A1M.jpg?ts=1739446871774&w=541&f=auto"/></div>
-            <div class="panel">
-              <div class="row"><div class="card-title">Plegables</div></div>
-              <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="senora-buffer-espana">0</div></div>
-              <div class="ro"><div class="card-title2 ">Piso</div><div class="card-title3" id="senora-piso-espana">0</div></div>
-              <div class="row"></div>
-              <div class="inputrap"> 
-                <input class="input-linea calc-input" id="senora-input-espana" data-side="senora" data-tab="espana" inputmode="numeric" placeholder="Unidades"/>
-              </div>
-            </div>
-          </article>
-
-          <article class="flip-card-face card" id="senora-mexico" style="transform: rotateY(180deg);">
-            <div class="photo"><img alt="Señora" src="https://static.pullandbear.net/assets/public/923e/6268/9cef48938b12/c6cd60b47a10/03245317250-A1M/03245317250-A1M.jpg?ts=1739446871774&w=541&f=auto"/></div>
-            <div class="panel">
-              <div class="row"><div class="card-title">Plegables</div></div>
-              <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="senora-buffer-mexico">0</div></div>
-              <div class="ro"><div class="card-title2 ">Piso</div><div class="card-title3" id="senora-piso-mexico">0</div></div>
-              <div class="row"></div>
-              <div class="inputrap"> 
-                <input class="input-linea calc-input" id="senora-input-mexico" data-side="senora" data-tab="mexico" inputmode="numeric" placeholder="Unidades"/>
-              </div>
-            </div>
-          </article>
-
+      <article class="simple-card" id="card-senora">
+        <div class="simple-card-head">
+          <img alt="Señora" src="https://static.pullandbear.net/assets/public/923e/6268/9cef48938b12/c6cd60b47a10/03245317250-A1M/03245317250-A1M.jpg?ts=1739446871774&w=541&f=auto"/>
+          <h2>Señora</h2>
         </div>
-      </div>
-
-      <div class="flip-card">
-        <div class="flip-card-inner" id="inner-caballero" style="transform: rotateY(0deg);">
-          
-          <article class="flip-card-face card" id="caballero-total" style="transform: rotateY(0deg); display: block;">
-            <div class="photo"><img alt="Caballero" src="https://static.pullandbear.net/assets/public/0fa4/d009/e2014070b6c7/8d0975323189/03245520826-A1M/03245520826-A1M.jpg?ts=1735567421822&w=1082&f=auto"/></div>
-            <div class="panel">
-              <div class="row"><div class="card-title">Plegables</div></div>
-              <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="caballero-buffer-total">0</div></div>
-              <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="caballero-piso-total">0</div></div>
-              <div class="row"></div>
-              <div class="inputWrp">
-                <input class="input-linea calc-input" id="caballero-input-total" data-side="caballero" data-tab="total" inputmode="numeric" placeholder="Unidades"/>
-              </div>
-            </div>
-          </article>
-
-          <article class="flip-card-face card" id="caballero-espana" style="transform: rotateY(180deg);">
-            <div class="photo"><img alt="Caballero" src="https://static.pullandbear.net/assets/public/0fa4/d009/e2014070b6c7/8d0975323189/03245520826-A1M/03245520826-A1M.jpg?ts=1735567421822&w=1082&f=auto"/></div>
-            <div class="panel">
-              <div class="row"><div class="card-title">Plegables</div></div>
-              <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="caballero-buffer-espana">0</div></div>
-              <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="caballero-piso-espana">0</div></div>
-              <div class="row"></div>
-              <div class="inputWrp">
-                <input class="input-linea calc-input" id="caballero-input-espana" data-side="caballero" data-tab="espana" inputmode="numeric" placeholder="Unidades"/>
-              </div>
-            </div>
-          </article>
-
-          <article class="flip-card-face card" id="caballero-mexico" style="transform: rotateY(180deg);">
-            <div class="photo"><img alt="Caballero" src="https://static.pullandbear.net/assets/public/0fa4/d009/e2014070b6c7/8d0975323189/03245520826-A1M/03245520826-A1M.jpg?ts=1735567421822&w=1082&f=auto"/></div>
-            <div class="panel">
-              <div class="row"><div class="card-title">Plegables</div></div>
-              <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="caballero-buffer-mexico">0</div></div>
-              <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="caballero-piso-mexico">0</div></div>
-              <div class="row"></div>
-              <div class="inputWrp">
-                <input class="input-linea calc-input" id="caballero-input-mexico" data-side="caballero" data-tab="mexico" inputmode="numeric" placeholder="Unidades"/>
-              </div>
-            </div>
-          </article>
-
+        <div class="simple-origen">
+          <div class="simple-origen-titulo">Total</div>
+          <div class="ro"><span class="card-title2">Buffer</span><span class="card-title3" id="senora-buffer-total">0</span></div>
+          <div class="ro"><span class="card-title2">Piso</span><span class="card-title3" id="senora-piso-total">0</span></div>
+          <input class="input-linea calc-input simple-input" id="senora-input-total" data-side="senora" data-tab="total" inputmode="numeric" placeholder="Unidades"/>
         </div>
-      </div>
+        <div class="simple-origen">
+          <div class="simple-origen-titulo">España</div>
+          <div class="ro"><span class="card-title2">Buffer</span><span class="card-title3" id="senora-buffer-espana">0</span></div>
+          <div class="ro"><span class="card-title2">Piso</span><span class="card-title3" id="senora-piso-espana">0</span></div>
+          <input class="input-linea calc-input simple-input" id="senora-input-espana" data-side="senora" data-tab="espana" inputmode="numeric" placeholder="Unidades"/>
+        </div>
+        <div class="simple-origen">
+          <div class="simple-origen-titulo">México</div>
+          <div class="ro"><span class="card-title2">Buffer</span><span class="card-title3" id="senora-buffer-mexico">0</span></div>
+          <div class="ro"><span class="card-title2">Piso</span><span class="card-title3" id="senora-piso-mexico">0</span></div>
+          <input class="input-linea calc-input simple-input" id="senora-input-mexico" data-side="senora" data-tab="mexico" inputmode="numeric" placeholder="Unidades"/>
+        </div>
+      </article>
+      <article class="simple-card" id="card-caballero">
+        <div class="simple-card-head">
+          <img alt="Caballero" src="https://static.pullandbear.net/assets/public/0fa4/d009/e2014070b6c7/8d0975323189/03245520826-A1M/03245520826-A1M.jpg?ts=1735567421822&w=1082&f=auto"/>
+          <h2>Caballero</h2>
+        </div>
+        <div class="simple-origen">
+          <div class="simple-origen-titulo">Total</div>
+          <div class="ro"><span class="card-title2">Buffer</span><span class="card-title3" id="caballero-buffer-total">0</span></div>
+          <div class="ro"><span class="card-title2">Piso</span><span class="card-title3" id="caballero-piso-total">0</span></div>
+          <input class="input-linea calc-input simple-input" id="caballero-input-total" data-side="caballero" data-tab="total" inputmode="numeric" placeholder="Unidades"/>
+        </div>
+        <div class="simple-origen">
+          <div class="simple-origen-titulo">España</div>
+          <div class="ro"><span class="card-title2">Buffer</span><span class="card-title3" id="caballero-buffer-espana">0</span></div>
+          <div class="ro"><span class="card-title2">Piso</span><span class="card-title3" id="caballero-piso-espana">0</span></div>
+          <input class="input-linea calc-input simple-input" id="caballero-input-espana" data-side="caballero" data-tab="espana" inputmode="numeric" placeholder="Unidades"/>
+        </div>
+        <div class="simple-origen">
+          <div class="simple-origen-titulo">México</div>
+          <div class="ro"><span class="card-title2">Buffer</span><span class="card-title3" id="caballero-buffer-mexico">0</span></div>
+          <div class="ro"><span class="card-title2">Piso</span><span class="card-title3" id="caballero-piso-mexico">0</span></div>
+          <input class="input-linea calc-input simple-input" id="caballero-input-mexico" data-side="caballero" data-tab="mexico" inputmode="numeric" placeholder="Unidades"/>
+        </div>
+      </article>
     </section>
 
     <div class="save-btn-container">
@@ -180,6 +132,7 @@
     </div>
 
   </main>
+
 
   <section id="conteo-detalle" hidden>
     <div class="detalle-nota">

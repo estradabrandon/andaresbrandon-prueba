@@ -1143,10 +1143,10 @@ if(btnGuardarAco) {
         var totalPisoPlegables = Math.ceil(cubetasPisoTotal / CUBETAS_PISO_PLEGABLE);
         pintar('detalle-total-buffer', totalBufferPlegables);
         pintar('detalle-total-piso', totalPisoPlegables);
-        /* Rodines: un rodín por cada plegable físico, sin importar
+        /* Ruedines: un ruedín por cada plegable físico, sin importar
            si es de Buffer o de Piso; se suman los plegables de
            Señora y de Caballero (los de las tarjetas). */
-        pintar('detalle-total-rodines', s.buffer + s.piso + c.buffer + c.piso);
+        pintar('detalle-total-ruedines', s.buffer + s.piso + c.buffer + c.piso);
         pintar('detalle-total-cubetas', formatearCubetas(cubetasTotal));
         pintar('detalle-total-cubetas-buffer', formatearCubetas(cubetasBufferTotal));
         pintar('detalle-total-cubetas-piso', formatearCubetas(cubetasPisoTotal));
@@ -1450,11 +1450,11 @@ if(btnGuardarAco) {
             var totalPiso = Math.ceil((totalCubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE);
             doc.setFontSize(10);
             doc.setTextColor(100, 100, 100);
-            /* Rodines: un rodín por cada plegable físico; se suman
+            /* Ruedines: un ruedín por cada plegable físico; se suman
                los plegables de Señora y de Caballero (los de los
                recuadros de arriba). */
-            var totalRodines = resS.buffer + resS.piso + resC.buffer + resC.piso;
-            doc.text('Total general:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas) + '  ·  Rodines: ' + totalRodines, 105, y, { align: 'center' });
+            var totalRuedines = resS.buffer + resS.piso + resC.buffer + resC.piso;
+            doc.text('Total general:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas) + '  ·  Ruedines: ' + totalRuedines, 105, y, { align: 'center' });
             doc.setTextColor(0, 0, 0);
             y += 10;
 

@@ -943,10 +943,11 @@ input:checked + .season-slider .label-invierno { color: #000000; }
    Señora / Caballero ya no son dos botones:
    es una línea de seguimiento como la de un
    envío, con Señora en un extremo, Caballero
-   en el otro y un camioncito que viaja por la
-   línea hasta la sección en la que estás. Se
-   cambia tocando Señora o Caballero, o
-   deslizando de izquierda a derecha sobre la
+   en el otro y una flechita simple que se mueve
+   por la línea hasta la sección en la que estás.
+   La flecha se puede agarrar y arrastrar por la
+   línea, o se cambia tocando Señora o Caballero,
+   o deslizando de izquierda a derecha sobre la
    pista o sobre la tarjeta. La sección oculta
    conserva sus datos; solo cambia la vista.
    ========================================= */
@@ -989,32 +990,56 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     border-radius: 4px;
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.track-camion {
+.track-line { touch-action: pan-y; }
+/* La flecha es literal la pura flecha, sin contornos:
+   sin círculo, sin fondo y sin bordes. Es más chica
+   que el camioncito anterior y su recorrido queda dentro de
+   la línea (de 0 a 100% menos su ancho), así nunca
+   tapa las etiquetas de los extremos. */
+.track-flecha {
     position: absolute;
     top: 50%;
     left: 0;
-    transform: translate(-50%, -50%);
-    width: 30px;
-    height: 30px;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #000000;
-    color: #ffffff;
-    border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    color: #000000;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease;
 }
-.track-camion svg { width: 17px; height: 17px; }
-/* Un empujoncito del camioncito al entrar, para que se
-   note que la línea se desliza de una sección a otra. */
-@keyframes camionAsoma {
+.track-flecha:focus-visible { outline: 2px solid #000000; outline-offset: 2px; border-radius: 4px; }
+.track-flecha svg { width: 18px; height: 18px; }
+/* La flecha siempre apunta hacia la otra sección:
+   a la derecha en Señora, a la izquierda en
+   Caballero. En Caballero queda al final de la
+   línea, sin salirse de ella. */
+.seccion-track.en-caballero .track-flecha {
+    left: calc(100% - 18px);
+    transform: translateY(-50%) scaleX(-1);
+}
+/* Un empujoncito repetido hacia el lado al que se
+   puede ir, para que se entienda que la flecha se
+   mueve por la línea (en Caballero el giro del
+   contenedor lo vuelve hacia la izquierda). */
+@keyframes flechaEmpuja {
     0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(7px); }
+    50% { transform: translateX(4px); }
 }
-.track-camion svg { animation: camionAsoma 0.9s ease 0.8s 2; }
+.track-flecha svg { animation: flechaEmpuja 1.4s ease-in-out 0.8s infinite; }
+/* Mientras se arrastra la flecha, la animación y la
+   transición se pausan: la flecha sigue al dedo. */
+.seccion-track.arrastrando .track-flecha { transition: none; cursor: grabbing; }
+.seccion-track.arrastrando .track-flecha svg { animation: none; }
 .seccion-track.en-caballero .track-fill { width: 100%; }
-.seccion-track.en-caballero .track-camion { left: 100%; }
 
 /* Entrada de la tarjeta al cambiar de sección:
    entra deslizándose desde el lado al que se va. */

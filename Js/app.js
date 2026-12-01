@@ -1493,10 +1493,12 @@ if(btnGuardarAco) {
    Señora / Caballero ya no son dos botones:
    es una línea de seguimiento, como la de un
    envío, con Señora en un extremo, Caballero
-   en el otro y un camioncito que viaja por la
-   línea hasta la sección en la que estás. Se
-   cambia tocando Señora o Caballero, o
-   deslizando de izquierda a derecha sobre la
+   en el otro y una flechita simple que se mueve
+   por la línea hasta la sección en la que estás.
+   La flecha se puede agarrar y arrastrar por la
+   línea (a la derecha, Caballero; a la izquierda,
+   Señora), o se cambia tocando Señora o Caballero,
+   o deslizando de izquierda a derecha sobre la
    pista o sobre la tarjeta. La sección oculta
    conserva sus datos; solo cambia la vista.
    ========================================= */
@@ -1515,6 +1517,11 @@ if(btnGuardarAco) {
             track.querySelectorAll('.track-label').forEach(function (label) {
                 label.classList.toggle('active', label.dataset.seccion === seccion);
             });
+            var flecha = track.querySelector('.track-flecha');
+            if (flecha) {
+                flecha.setAttribute('aria-valuenow', seccion === 'caballero' ? '1' : '0');
+                flecha.setAttribute('aria-valuetext', seccion === 'caballero' ? 'Caballero' : 'Señora');
+            }
         }
         var haciaCaballero = seccion === 'caballero';
         if (ambito === 'simple') {
@@ -1555,6 +1562,9 @@ if(btnGuardarAco) {
         track.addEventListener('touchend', function (e) {
             e.stopPropagation();
             if (xInicio === null) return;
+            /* Si el gesto empezó agarrando la flecha o la
+               línea, el arrastre ya decide la sección. */
+            if (track.dataset.gestoFlecha === '1') { xInicio = null; yInicio = null; return; }
             var t = e.changedTouches[0];
             var dx = t.clientX - xInicio;
             var dy = t.clientY - yInicio;
@@ -1563,6 +1573,82 @@ if(btnGuardarAco) {
             if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
             mostrarSeccion(track.dataset.ambito, dx < 0 ? 'caballero' : 'senora');
         }, { passive: true });
+    });
+
+    /* Arrastrar la flecha por la línea cambia de sección:
+       a la derecha, Caballero; a la izquierda, Señora.
+       Al soltar, la flecha queda en la sección que toca.
+       Un toque corto sobre la flecha cambia a la otra
+       sección. También se puede agarrar desde la línea:
+       la flecha salta primero a donde se tocó y de ahí
+       se arrastra. Con teclado, flechas izquierda y
+       derecha cambian de sección. */
+    document.querySelectorAll('.seccion-track').forEach(function (track) {
+        var linea = track.querySelector('.track-line');
+        var flecha = track.querySelector('.track-flecha');
+        var relleno = track.querySelector('.track-fill');
+        if (!linea || !flecha) return;
+        var arrastrando = false;
+        var xInicio = 0, leftInicio = 0, recorrido = 0, seMovio = false;
+
+        function limite() { return Math.max(0, linea.clientWidth - flecha.offsetWidth); }
+        function pintarEn(px) {
+            var max = limite();
+            var x = Math.max(0, Math.min(max, px));
+            flecha.style.left = x + 'px';
+            if (relleno) relleno.style.width = ((x + flecha.offsetWidth / 2) / Math.max(1, linea.clientWidth)) * 100 + '%';
+            return x;
+        }
+        function terminar() {
+            if (!arrastrando) return;
+            arrastrando = false;
+            track.classList.remove('arrastrando');
+            delete track.dataset.gestoFlecha;
+            var max = limite();
+            var alFinal = max > 0 && parseFloat(flecha.style.left || '0') >= max / 2;
+            flecha.style.left = '';
+            if (relleno) relleno.style.width = '';
+            var destino;
+            if (!seMovio) {
+                destino = track.classList.contains('en-caballero') ? 'senora' : 'caballero';
+            } else {
+                destino = alFinal ? 'caballero' : 'senora';
+            }
+            mostrarSeccion(track.dataset.ambito, destino);
+        }
+
+        linea.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            track.dataset.gestoFlecha = '1';
+            var rect = linea.getBoundingClientRect();
+            var x = e.clientX - rect.left;
+            var desdeFlecha = flecha.contains(e.target);
+            var pos = desdeFlecha
+                ? (parseFloat(window.getComputedStyle(flecha).left) || 0)
+                : Math.max(0, Math.min(limite(), x - flecha.offsetWidth / 2));
+            arrastrando = true;
+            seMovio = false;
+            xInicio = e.clientX;
+            leftInicio = pos;
+            recorrido = 0;
+            track.classList.add('arrastrando');
+            pintarEn(pos);
+            try { linea.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        linea.addEventListener('pointermove', function (e) {
+            if (!arrastrando) return;
+            var dx = e.clientX - xInicio;
+            recorrido = Math.max(recorrido, Math.abs(dx));
+            if (recorrido > 6) seMovio = true;
+            pintarEn(leftInicio + dx);
+        });
+        linea.addEventListener('pointerup', terminar);
+        linea.addEventListener('pointercancel', terminar);
+        flecha.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); mostrarSeccion(track.dataset.ambito, 'caballero'); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); mostrarSeccion(track.dataset.ambito, 'senora'); }
+        });
     });
 
     /* Deslizar sobre la tarjeta cambia de sección: a la

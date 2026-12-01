@@ -650,25 +650,25 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    margin: 0 auto 18px auto;
+    margin: 0 auto 12px auto;
     padding: 0 15px;
 }
 .modo-conteo {
     display: flex;
     border: 1px solid rgba(0, 0, 0, 0.5);
-    border-radius: 2px;
+    border-radius: 999px;
     overflow: hidden;
 }
 .modo-btn {
     background: transparent;
     border: none;
     color: #000000;
-    padding: 10px 22px;
+    padding: 8px 16px;
     font-family: 'Inter', sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     cursor: pointer;
     transition: all 0.3s ease;
 }
@@ -688,23 +688,6 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     max-width: 1100px;
     margin: 0 auto 40px auto;
     padding: 0 15px;
-}
-.detalle-nota {
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #000000;
-    background: #ffffff;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-left: 4px solid var(--accent);
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-bottom: 16px;
-    box-shadow: 0 2px 8px var(--shadow);
-}
-.detalle-aviso {
-    color: #666666;
-    font-size: 12px;
 }
 .detalle-grid {
     display: grid;
@@ -740,20 +723,20 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     justify-content: space-between;
     align-items: center;
 }
-.detalle-cubetas, .detalle-bultos {
-    font-family: 'Inter', sans-serif;
-    font-size: 12px;
-    color: #444444;
-    margin-top: 6px;
-}
+/* Carrusel de albaranes: solo se ve la carta actual, las
+   demás quedan apiladas atrás, sobresaliendo un poco.
+   La altura del visor la ajusta el JS a la carta actual. */
+.albaranes-carrusel { position: relative; }
 .albaranes-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 12px;
+    position: relative;
+    margin-bottom: 10px;
+    /* La altura la pone el JS (altura de la carta actual). */
 }
 .albaran-row {
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px 10px;
@@ -761,7 +744,62 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     border-radius: 8px;
     padding: 12px 12px 10px 12px;
     background: #fafafa;
+    transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
 }
+.albaran-row.carrusel-actual {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.carrusel-controles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 4px 0 2px 0;
+}
+.carrusel-flecha {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    background: #ffffff;
+    font-size: 20px;
+    line-height: 1;
+    color: #000000;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 2px 0;
+}
+.carrusel-flecha:active { transform: scale(0.94); }
+.carrusel-flecha:disabled { opacity: 0.3; cursor: default; }
+.carrusel-contador {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #555555;
+    min-width: 56px;
+    text-align: center;
+}
+.carrusel-puntos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 6px 0 10px 0;
+}
+.carrusel-punto {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.18);
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.carrusel-punto.active { background: #000000; transform: scale(1.35); }
 .albaran-campo label {
     display: block;
     font-family: 'Inter', sans-serif;
@@ -836,7 +874,6 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     max-width: 320px;
     margin: 0 auto;
 }
-.detalle-total .detalle-cubetas { color: rgba(255, 255, 255, 0.75); }
 .detalle-total-titulo {
     font-family: 'Playfair Display', serif;
     font-size: 20px;
@@ -902,36 +939,95 @@ input:checked + .season-slider .label-invierno { color: #000000; }
 .producto-opcion:active { transform: scale(0.97); }
 
 /* =========================================
-   INTERRUPTOR DE SECCIÓN (SOLO PRUEBAS)
-   Señora / Caballero: solo se ve una sección
-   a la vez para no hacer scroll al capturar.
-   Los datos de la sección oculta se conservan.
+   PISTA DE SECCIÓN (SOLO PRUEBAS)
+   Señora / Caballero ya no son dos botones:
+   es una línea de seguimiento como la de un
+   envío, con Señora en un extremo, Caballero
+   en el otro y un camioncito que viaja por la
+   línea hasta la sección en la que estás. Se
+   cambia tocando Señora o Caballero, o
+   deslizando de izquierda a derecha sobre la
+   pista o sobre la tarjeta. La sección oculta
+   conserva sus datos; solo cambia la vista.
    ========================================= */
-.seccion-switch {
+.seccion-track {
     display: flex;
-    gap: 8px;
-    max-width: 320px;
-    margin: 0 auto 14px auto;
+    align-items: center;
+    gap: 12px;
+    max-width: 430px;
+    margin: 0 auto 16px auto;
+    padding: 0 4px;
 }
-.seccion-btn {
-    flex: 1;
-    padding: 10px 8px;
-    background: #ffffff;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    border-radius: 8px;
+.track-label {
+    background: transparent;
+    border: none;
+    cursor: pointer;
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 700;
-    color: #555555;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    color: #a8a8a8;
+    padding: 6px 2px;
+    white-space: nowrap;
+    transition: color 0.3s ease;
 }
-.seccion-btn.active {
+.track-label.active { color: #000000; }
+.track-line {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    min-width: 60px;
+}
+.track-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
     background: #000000;
-    border-color: #000000;
-    color: #ffffff;
+    border-radius: 4px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.seccion-btn:active { transform: scale(0.97); }
+.track-camion {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.track-camion svg { width: 17px; height: 17px; }
+/* Un empujoncito del camioncito al entrar, para que se
+   note que la línea se desliza de una sección a otra. */
+@keyframes camionAsoma {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(7px); }
+}
+.track-camion svg { animation: camionAsoma 0.9s ease 0.8s 2; }
+.seccion-track.en-caballero .track-fill { width: 100%; }
+.seccion-track.en-caballero .track-camion { left: 100%; }
+
+/* Entrada de la tarjeta al cambiar de sección:
+   entra deslizándose desde el lado al que se va. */
+@keyframes entraSeccionDerecha {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes entraSeccionIzquierda {
+    from { opacity: 0; transform: translateX(-28px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.seccion-entra-derecha { animation: entraSeccionDerecha 0.35s ease; }
+.seccion-entra-izquierda { animation: entraSeccionIzquierda 0.35s ease; }
 
 /* =========================================
    CORRECCIÓN (SOLO PRUEBAS): números de

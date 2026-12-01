@@ -74,9 +74,13 @@
     </div>
   </div>
     <main class="container-xxl px-3 px-md-4" id="conteo-simple">
-    <div class="seccion-switch" role="tablist" aria-label="Sección">
-      <button type="button" class="seccion-btn active" data-ambito="simple" data-seccion="senora">Señora</button>
-      <button type="button" class="seccion-btn" data-ambito="simple" data-seccion="caballero">Caballero</button>
+    <div class="seccion-track" data-ambito="simple" role="tablist" aria-label="Sección">
+      <button type="button" class="track-label active" data-seccion="senora">Señora</button>
+      <div class="track-line" aria-hidden="true">
+        <span class="track-fill"></span>
+        <span class="track-camion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
+      </div>
+      <button type="button" class="track-label" data-seccion="caballero">Caballero</button>
     </div>
     <section class="grid">
       <article class="simple-card" id="card-senora">
@@ -137,13 +141,13 @@
 
 
   <section id="conteo-detalle" hidden>
-    <div class="detalle-nota">
-      <strong>Conteo a detalle · por bultos</strong><br>
-      <span class="detalle-aviso">La cuelga viene en bultos distintos: rara vez en caja normal y con muchas más unidades. Si el material no cuadra, es por ahí.</span>
-    </div>
-    <div class="seccion-switch" role="tablist" aria-label="Sección">
-      <button type="button" class="seccion-btn active" data-ambito="detalle" data-seccion="senora">Señora</button>
-      <button type="button" class="seccion-btn" data-ambito="detalle" data-seccion="caballero">Caballero</button>
+    <div class="seccion-track" data-ambito="detalle" role="tablist" aria-label="Sección">
+      <button type="button" class="track-label active" data-seccion="senora">Señora</button>
+      <div class="track-line" aria-hidden="true">
+        <span class="track-fill"></span>
+        <span class="track-camion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
+      </div>
+      <button type="button" class="track-label" data-seccion="caballero">Caballero</button>
     </div>
     <div class="detalle-grid">
       <article class="detalle-card" data-seccion="senora">
@@ -151,11 +155,16 @@
         <div class="detalle-resultado">
           <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="detalle-senora-buffer">0</div></div>
           <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="detalle-senora-piso">0</div></div>
-          <div class="detalle-cubetas">Cubetas: <span id="detalle-senora-cubetas">0.0</span> &nbsp;·&nbsp; Buffer <span id="detalle-senora-cubetas-buffer">0.0</span> &nbsp;·&nbsp; Piso <span id="detalle-senora-cubetas-piso">0.0</span></div>
-          <div class="detalle-bultos">Bultos: <span id="detalle-senora-bultos">0</span> (<span id="detalle-senora-bultos-espana">0</span> España · <span id="detalle-senora-bultos-mexico">0</span> México)</div>
-          <div class="detalle-bultos">Unidades: <span id="detalle-senora-unidades">0</span></div>
         </div>
-        <div class="albaranes-lista" id="albaranes-senora"></div>
+        <div class="albaranes-carrusel" data-seccion="senora">
+          <div class="albaranes-lista" id="albaranes-senora"></div>
+          <div class="carrusel-controles">
+            <button type="button" class="carrusel-flecha" data-seccion="senora" data-dir="-1" aria-label="Albarán anterior">‹</button>
+            <span class="carrusel-contador" id="carrusel-contador-senora">1 de 1</span>
+            <button type="button" class="carrusel-flecha" data-seccion="senora" data-dir="1" aria-label="Albarán siguiente">›</button>
+          </div>
+          <div class="carrusel-puntos" id="carrusel-puntos-senora"></div>
+        </div>
         <button type="button" class="btn-agregar-albaran" data-seccion="senora">+ Añadir albarán</button>
       </article>
       <article class="detalle-card" data-seccion="caballero">
@@ -163,11 +172,16 @@
         <div class="detalle-resultado">
           <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="detalle-caballero-buffer">0</div></div>
           <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="detalle-caballero-piso">0</div></div>
-          <div class="detalle-cubetas">Cubetas: <span id="detalle-caballero-cubetas">0.0</span> &nbsp;·&nbsp; Buffer <span id="detalle-caballero-cubetas-buffer">0.0</span> &nbsp;·&nbsp; Piso <span id="detalle-caballero-cubetas-piso">0.0</span></div>
-          <div class="detalle-bultos">Bultos: <span id="detalle-caballero-bultos">0</span> (<span id="detalle-caballero-bultos-espana">0</span> España · <span id="detalle-caballero-bultos-mexico">0</span> México)</div>
-          <div class="detalle-bultos">Unidades: <span id="detalle-caballero-unidades">0</span></div>
         </div>
-        <div class="albaranes-lista" id="albaranes-caballero"></div>
+        <div class="albaranes-carrusel" data-seccion="caballero">
+          <div class="albaranes-lista" id="albaranes-caballero"></div>
+          <div class="carrusel-controles">
+            <button type="button" class="carrusel-flecha" data-seccion="caballero" data-dir="-1" aria-label="Albarán anterior">‹</button>
+            <span class="carrusel-contador" id="carrusel-contador-caballero">1 de 1</span>
+            <button type="button" class="carrusel-flecha" data-seccion="caballero" data-dir="1" aria-label="Albarán siguiente">›</button>
+          </div>
+          <div class="carrusel-puntos" id="carrusel-puntos-caballero"></div>
+        </div>
         <button type="button" class="btn-agregar-albaran" data-seccion="caballero">+ Añadir albarán</button>
       </article>
     </div>
@@ -175,7 +189,6 @@
       <div class="detalle-total-titulo">Total general</div>
       <div class="ro"><div class="card-title2">Buffer</div><div class="card-title3" id="detalle-total-buffer">0</div></div>
       <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="detalle-total-piso">0</div></div>
-      <div class="detalle-cubetas">Cubetas: <span id="detalle-total-cubetas">0.0</span> &nbsp;·&nbsp; Buffer <span id="detalle-total-cubetas-buffer">0.0</span> &nbsp;·&nbsp; Piso <span id="detalle-total-cubetas-piso">0.0</span> &nbsp;·&nbsp; Bultos: <span id="detalle-total-bultos">0</span></div>
     </div>
     <div class="save-btn-container">
       <button id="btn-guardar-pdf-detalle" class="btn-guardar">Guardar PDF (detalle)</button>

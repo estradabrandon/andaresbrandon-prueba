@@ -987,6 +987,10 @@ if(btnGuardarAco) {
     /* Contador por sección para numerar los albaranes nuevos: 1, 2, 3... */
     var contadores = { senora: 0, caballero: 0 };
 
+    /* Carrusel de albaranes: solo se ve la carta actual, las
+       demás quedan apiladas atrás. El índice es por sección. */
+    var indiceCarrusel = { senora: 0, caballero: 0 };
+
     function formatearCubetas(v) {
         return (Math.round(v * 10) / 10).toFixed(1);
     }
@@ -1048,6 +1052,7 @@ if(btnGuardarAco) {
         });
         fila.querySelector('.albaran-quitar').addEventListener('click', function () {
             fila.remove();
+            actualizarCarrusel(seccion);
             recalcular();
         });
         return fila;
@@ -1142,15 +1147,134 @@ if(btnGuardarAco) {
         pintar('detalle-total-bultos', s.bultos + c.bultos);
     }
 
-    /* Botón "+ Añadir albarán" de cada tarjeta */
+    /* Carrusel: coloca las cartas de una sección — la actual
+       al frente, a lo grande; las anteriores apiladas atrás,
+       sobresaliendo un poco; las siguientes, detrás también.
+       Actualiza contador ("2 de 10"), puntos, flechas y la
+       altura del visor. Todas las cartas siguen en el DOM,
+       así que el PDF las lee todas, no solo la visible. */
+    function actualizarCarrusel(seccion) {
+        var lista = document.getElementById('albaranes-' + seccion);
+        if (!lista) return;
+        var filas = Array.prototype.slice.call(lista.querySelectorAll('.albaran-row'));
+        var total = filas.length;
+        if (indiceCarrusel[seccion] >= total) indiceCarrusel[seccion] = Math.max(0, total - 1);
+        if (indiceCarrusel[seccion] < 0) indiceCarrusel[seccion] = 0;
+        var actual = indiceCarrusel[seccion];
+        filas.forEach(function (fila, i) {
+            var paso = Math.min(Math.abs(i - actual), 3);
+            if (i === actual) {
+                fila.classList.add('carrusel-actual');
+                fila.style.zIndex = '3';
+                fila.style.opacity = '1';
+                fila.style.transform = 'translateY(0) scale(1)';
+                fila.style.pointerEvents = '';
+            } else {
+                fila.classList.remove('carrusel-actual');
+                fila.style.zIndex = String(3 - paso);
+                fila.style.opacity = String(Math.max(0.12, 0.55 - 0.13 * (paso - 1)));
+                fila.style.transform = 'translateY(' + (-8 * paso) + 'px) scale(' + (1 - 0.03 * paso) + ')';
+                fila.style.pointerEvents = 'none';
+            }
+        });
+        /* La altura del visor es la de la carta actual, para
+           que el botón "+ Añadir albarán" quede siempre a la
+           vista, justo debajo, sin bajar. Si la sección está
+           oculta, la altura es 0 y no se toca: se recalcula
+           al mostrarla. */
+        var cartaActual = filas[actual];
+        if (cartaActual && cartaActual.offsetHeight) {
+            lista.style.height = (cartaActual.offsetHeight + 16) + 'px';
+        } else if (!cartaActual) {
+            lista.style.height = '';
+        }
+        var contador = document.getElementById('carrusel-contador-' + seccion);
+        if (contador) contador.textContent = total ? (actual + 1) + ' de ' + total : '0 de 0';
+        var puntos = document.getElementById('carrusel-puntos-' + seccion);
+        if (puntos) {
+            puntos.innerHTML = '';
+            filas.forEach(function (fila, i) {
+                var punto = document.createElement('button');
+                punto.type = 'button';
+                punto.className = 'carrusel-punto' + (i === actual ? ' active' : '');
+                punto.setAttribute('aria-label', 'Ir al albarán ' + (i + 1));
+                punto.addEventListener('click', function () {
+                    indiceCarrusel[seccion] = i;
+                    actualizarCarrusel(seccion);
+                });
+                puntos.appendChild(punto);
+            });
+        }
+        document.querySelectorAll('.carrusel-flecha[data-seccion="' + seccion + '"]').forEach(function (btn) {
+            var dir = Number(btn.dataset.dir);
+            btn.disabled = total === 0 || (dir < 0 && actual === 0) || (dir > 0 && actual >= total - 1);
+        });
+    }
+
+    /* Botón "+ Añadir albarán" de cada tarjeta: la carta nueva
+       queda al frente del carrusel y la anterior se pasa al
+       fondo. El botón queda siempre a la vista, debajo del
+       carrusel, sin tener que bajar. */
     document.querySelectorAll('.btn-agregar-albaran').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var seccion = btn.dataset.seccion;
             var lista = document.getElementById('albaranes-' + seccion);
             if (!lista) return;
             lista.appendChild(crearFilaAlbaran(seccion));
+            indiceCarrusel[seccion] = lista.querySelectorAll('.albaran-row').length - 1;
+            actualizarCarrusel(seccion);
             var ultimo = lista.lastElementChild.querySelector('.albaran-bultos');
             if (ultimo) ultimo.focus();
+        });
+    });
+
+    /* Flechas del carrusel: ‹ albarán anterior, › siguiente. */
+    document.querySelectorAll('.carrusel-flecha').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var seccion = btn.dataset.seccion;
+            var total = document.querySelectorAll('#albaranes-' + seccion + ' .albaran-row').length;
+            indiceCarrusel[seccion] += Number(btn.dataset.dir);
+            if (indiceCarrusel[seccion] < 0) indiceCarrusel[seccion] = 0;
+            if (indiceCarrusel[seccion] > total - 1) indiceCarrusel[seccion] = Math.max(0, total - 1);
+            actualizarCarrusel(seccion);
+        });
+    });
+
+    /* Deslizar sobre el carrusel: hacia la izquierda avanza a
+       la siguiente carta; hacia la derecha recupera la
+       anterior. El gesto no se propaga al cambio de sección. */
+    document.querySelectorAll('.albaranes-lista').forEach(function (lista) {
+        var xInicio = null, yInicio = null;
+        lista.addEventListener('touchstart', function (e) {
+            e.stopPropagation();
+            var t = e.changedTouches[0];
+            xInicio = t.clientX;
+            yInicio = t.clientY;
+        }, { passive: true });
+        lista.addEventListener('touchend', function (e) {
+            e.stopPropagation();
+            if (xInicio === null) return;
+            var t = e.changedTouches[0];
+            var dx = t.clientX - xInicio;
+            var dy = t.clientY - yInicio;
+            xInicio = null;
+            yInicio = null;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+            var seccion = lista.id.replace('albaranes-', '');
+            var total = lista.querySelectorAll('.albaran-row').length;
+            indiceCarrusel[seccion] += dx < 0 ? 1 : -1;
+            if (indiceCarrusel[seccion] < 0) indiceCarrusel[seccion] = 0;
+            if (indiceCarrusel[seccion] > total - 1) indiceCarrusel[seccion] = Math.max(0, total - 1);
+            actualizarCarrusel(seccion);
+        }, { passive: true });
+    });
+
+    /* Al cambiar el tamaño de la pantalla, la altura del
+       visor del carrusel se ajusta a la carta que se ve. */
+    window.addEventListener('resize', function () {
+        ['senora', 'caballero'].forEach(function (seccion) {
+            var card = document.querySelector('.detalle-card[data-seccion="' + seccion + '"]');
+            if (card && !card.hidden) actualizarCarrusel(seccion);
         });
     });
 
@@ -1164,7 +1288,11 @@ if(btnGuardarAco) {
             if (seasonSwitch) seasonSwitch.style.display = esDetalle ? 'none' : '';
             if (notaSimple) notaSimple.hidden = esDetalle;
             if (notaDetalle) notaDetalle.hidden = !esDetalle;
-            if (esDetalle) recalcular();
+            if (esDetalle) {
+                recalcular();
+                actualizarCarrusel('senora');
+                actualizarCarrusel('caballero');
+            }
         });
     });
 
@@ -1355,41 +1483,113 @@ if(btnGuardarAco) {
     ['senora', 'caballero'].forEach(function (seccion) {
         var lista = document.getElementById('albaranes-' + seccion);
         if (lista) lista.appendChild(crearFilaAlbaran(seccion));
+        actualizarCarrusel(seccion);
     });
     recalcular();
 })();
 
 /* =========================================
-   INTERRUPTOR DE SECCIÓN (SOLO PRUEBAS)
-   En Material de Camión, tanto en Conteo simple
-   como en Conteo a detalle, solo se muestra una
-   sección (Señora o Caballero) a la vez para no
-   tener que bajar la pantalla al capturar. La
-   sección oculta conserva sus datos; solo cambia
-   la vista. Los totales generales siguen visibles.
+   PISTA DE SECCIÓN (SOLO PRUEBAS)
+   Señora / Caballero ya no son dos botones:
+   es una línea de seguimiento, como la de un
+   envío, con Señora en un extremo, Caballero
+   en el otro y un camioncito que viaja por la
+   línea hasta la sección en la que estás. Se
+   cambia tocando Señora o Caballero, o
+   deslizando de izquierda a derecha sobre la
+   pista o sobre la tarjeta. La sección oculta
+   conserva sus datos; solo cambia la vista.
    ========================================= */
-(function interruptorSeccion() {
-    document.querySelectorAll('.seccion-switch').forEach(function (grupo) {
-        grupo.querySelectorAll('.seccion-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var ambito = btn.dataset.ambito;
-                var seccion = btn.dataset.seccion;
-                grupo.querySelectorAll('.seccion-btn').forEach(function (b) {
-                    b.classList.toggle('active', b === btn);
-                });
-                if (ambito === 'simple') {
-                    var cardSenora = document.getElementById('card-senora');
-                    var cardCaballero = document.getElementById('card-caballero');
-                    if (cardSenora) cardSenora.hidden = seccion !== 'senora';
-                    if (cardCaballero) cardCaballero.hidden = seccion !== 'caballero';
-                } else if (ambito === 'detalle') {
-                    document.querySelectorAll('.detalle-card').forEach(function (card) {
-                        card.hidden = card.dataset.seccion !== seccion;
-                    });
-                }
+(function pistaSeccion() {
+    function animarEntrada(el, desdeDerecha) {
+        if (!el) return;
+        el.classList.remove('seccion-entra-derecha', 'seccion-entra-izquierda');
+        void el.offsetWidth; /* reinicia la animación */
+        el.classList.add(desdeDerecha ? 'seccion-entra-derecha' : 'seccion-entra-izquierda');
+    }
+
+    function mostrarSeccion(ambito, seccion) {
+        var track = document.querySelector('.seccion-track[data-ambito="' + ambito + '"]');
+        if (track) {
+            track.classList.toggle('en-caballero', seccion === 'caballero');
+            track.querySelectorAll('.track-label').forEach(function (label) {
+                label.classList.toggle('active', label.dataset.seccion === seccion);
             });
+        }
+        var haciaCaballero = seccion === 'caballero';
+        if (ambito === 'simple') {
+            var cardSenora = document.getElementById('card-senora');
+            var cardCaballero = document.getElementById('card-caballero');
+            var visible = haciaCaballero ? cardCaballero : cardSenora;
+            if (cardSenora) cardSenora.hidden = haciaCaballero;
+            if (cardCaballero) cardCaballero.hidden = !haciaCaballero;
+            animarEntrada(visible, haciaCaballero);
+        } else if (ambito === 'detalle') {
+            document.querySelectorAll('.detalle-card').forEach(function (card) {
+                var esVisible = card.dataset.seccion === seccion;
+                card.hidden = !esVisible;
+                if (esVisible) animarEntrada(card, haciaCaballero);
+            });
+            /* El carrusel de la sección que se ve recalcula su altura. */
+            window.dispatchEvent(new Event('resize'));
+        }
+    }
+
+    /* Toque en Señora o Caballero de la pista. */
+    document.querySelectorAll('.track-label').forEach(function (label) {
+        label.addEventListener('click', function () {
+            var track = label.closest('.seccion-track');
+            if (track) mostrarSeccion(track.dataset.ambito, label.dataset.seccion);
         });
     });
+
+    /* Deslizar sobre la pista también cambia de sección. */
+    document.querySelectorAll('.seccion-track').forEach(function (track) {
+        var xInicio = null, yInicio = null;
+        track.addEventListener('touchstart', function (e) {
+            e.stopPropagation();
+            var t = e.changedTouches[0];
+            xInicio = t.clientX;
+            yInicio = t.clientY;
+        }, { passive: true });
+        track.addEventListener('touchend', function (e) {
+            e.stopPropagation();
+            if (xInicio === null) return;
+            var t = e.changedTouches[0];
+            var dx = t.clientX - xInicio;
+            var dy = t.clientY - yInicio;
+            xInicio = null;
+            yInicio = null;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+            mostrarSeccion(track.dataset.ambito, dx < 0 ? 'caballero' : 'senora');
+        }, { passive: true });
+    });
+
+    /* Deslizar sobre la tarjeta cambia de sección: a la
+       izquierda, Caballero; a la derecha, Señora. El
+       carrusel de albaranes detiene su propio gesto para
+       que no se mezclen. */
+    [['conteo-simple', 'simple'], ['conteo-detalle', 'detalle']].forEach(function (par) {
+        var contenedor = document.getElementById(par[0]);
+        if (!contenedor) return;
+        var xInicio = null, yInicio = null;
+        contenedor.addEventListener('touchstart', function (e) {
+            var t = e.changedTouches[0];
+            xInicio = t.clientX;
+            yInicio = t.clientY;
+        }, { passive: true });
+        contenedor.addEventListener('touchend', function (e) {
+            if (xInicio === null) return;
+            var t = e.changedTouches[0];
+            var dx = t.clientX - xInicio;
+            var dy = t.clientY - yInicio;
+            xInicio = null;
+            yInicio = null;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) return;
+            mostrarSeccion(par[1], dx < 0 ? 'caballero' : 'senora');
+        }, { passive: true });
+    });
+
     /* Al cargar, solo se ve Señora en ambos conteos. */
     var cardCaballero = document.getElementById('card-caballero');
     if (cardCaballero) cardCaballero.hidden = true;

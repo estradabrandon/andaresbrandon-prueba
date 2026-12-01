@@ -900,3 +900,35 @@ input:checked + .season-slider .label-invierno { color: #000000; }
 .producto-opcion svg { width: 28px; height: 28px; }
 .producto-opcion.active { background: #000000; border-color: #000000; color: #ffffff; }
 .producto-opcion:active { transform: scale(0.97); }
+
+/* =========================================
+   INTERRUPTOR DE SECCIÓN (SOLO PRUEBAS)
+   Señora / Caballero: solo se ve una sección
+   a la vez para no hacer scroll al capturar.
+   Los datos de la sección oculta se conservan.
+   ========================================= */
+.seccion-switch {
+    display: flex;
+    gap: 8px;
+    max-width: 320px;
+    margin: 0 auto 14px auto;
+}
+.seccion-btn {
+    flex: 1;
+    padding: 10px 8px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #555555;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.seccion-btn.active {
+    background: #000000;
+    border-color: #000000;
+    color: #ffffff;
+}
+.seccion-btn:active { transform: scale(0.97); }

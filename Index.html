@@ -72,10 +72,12 @@
       <button type="button" class="modo-btn active" data-modo="simple">Conteo simple</button>
       <button type="button" class="modo-btn" data-modo="detalle">Conteo a detalle</button>
     </div>
-    <p class="modo-nota" id="modo-nota-simple">Fórmula actual: 70% Buffer / 30% Piso, con divisor por temporada.</p>
-    <p class="modo-nota" id="modo-nota-detalle" hidden>Por bultos: 1 bulto = 1.2 cubetas. Reparto 60% Buffer (almacén) / 40% Piso.</p>
   </div>
     <main class="container-xxl px-3 px-md-4" id="conteo-simple">
+    <div class="seccion-switch" role="tablist" aria-label="Sección">
+      <button type="button" class="seccion-btn active" data-ambito="simple" data-seccion="senora">Señora</button>
+      <button type="button" class="seccion-btn" data-ambito="simple" data-seccion="caballero">Caballero</button>
+    </div>
     <section class="grid">
       <article class="simple-card" id="card-senora">
         <div class="simple-card-head">
@@ -137,8 +139,11 @@
   <section id="conteo-detalle" hidden>
     <div class="detalle-nota">
       <strong>Conteo a detalle · por bultos</strong><br>
-      1 bulto = 1.2 cubetas &nbsp;·&nbsp; 60% Buffer (almacén) / 40% Piso.<br>
       <span class="detalle-aviso">La cuelga viene en bultos distintos: rara vez en caja normal y con muchas más unidades. Si el material no cuadra, es por ahí.</span>
+    </div>
+    <div class="seccion-switch" role="tablist" aria-label="Sección">
+      <button type="button" class="seccion-btn active" data-ambito="detalle" data-seccion="senora">Señora</button>
+      <button type="button" class="seccion-btn" data-ambito="detalle" data-seccion="caballero">Caballero</button>
     </div>
     <div class="detalle-grid">
       <article class="detalle-card" data-seccion="senora">
@@ -148,6 +153,7 @@
           <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="detalle-senora-piso">0</div></div>
           <div class="detalle-cubetas">Cubetas: <span id="detalle-senora-cubetas">0.0</span> &nbsp;·&nbsp; Buffer <span id="detalle-senora-cubetas-buffer">0.0</span> &nbsp;·&nbsp; Piso <span id="detalle-senora-cubetas-piso">0.0</span></div>
           <div class="detalle-bultos">Bultos: <span id="detalle-senora-bultos">0</span> (<span id="detalle-senora-bultos-espana">0</span> España · <span id="detalle-senora-bultos-mexico">0</span> México)</div>
+          <div class="detalle-bultos">Unidades: <span id="detalle-senora-unidades">0</span></div>
         </div>
         <div class="albaranes-lista" id="albaranes-senora"></div>
         <button type="button" class="btn-agregar-albaran" data-seccion="senora">+ Añadir albarán</button>
@@ -159,6 +165,7 @@
           <div class="ro"><div class="card-title2">Piso</div><div class="card-title3" id="detalle-caballero-piso">0</div></div>
           <div class="detalle-cubetas">Cubetas: <span id="detalle-caballero-cubetas">0.0</span> &nbsp;·&nbsp; Buffer <span id="detalle-caballero-cubetas-buffer">0.0</span> &nbsp;·&nbsp; Piso <span id="detalle-caballero-cubetas-piso">0.0</span></div>
           <div class="detalle-bultos">Bultos: <span id="detalle-caballero-bultos">0</span> (<span id="detalle-caballero-bultos-espana">0</span> España · <span id="detalle-caballero-bultos-mexico">0</span> México)</div>
+          <div class="detalle-bultos">Unidades: <span id="detalle-caballero-unidades">0</span></div>
         </div>
         <div class="albaranes-lista" id="albaranes-caballero"></div>
         <button type="button" class="btn-agregar-albaran" data-seccion="caballero">+ Añadir albarán</button>

@@ -1008,6 +1008,10 @@ if(btnGuardarAco) {
                 '<input class="albaran-bultos" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Número de bultos">' +
             '</div>' +
             '<div class="albaran-campo">' +
+                '<label>Unidades</label>' +
+                '<input class="albaran-unidades" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Número de unidades">' +
+            '</div>' +
+            '<div class="albaran-campo">' +
                 '<label>Origen</label>' +
                 '<select class="albaran-origen" aria-label="Origen">' +
                     '<option value="espana">España</option>' +
@@ -1041,15 +1045,37 @@ if(btnGuardarAco) {
         return fila;
     }
 
+    /* Lee todos los albaranes de una sección: bultos, unidades
+       (totales y por origen y por producto) y cubetas/plegables. */
+    function leerAlbaranes(seccion) {
+        var filas = [];
+        document.querySelectorAll('#albaranes-' + seccion + ' .albaran-row').forEach(function (fila) {
+            var bultos = Number(fila.querySelector('.albaran-bultos').value) || 0;
+            var unidades = Number(fila.querySelector('.albaran-unidades').value) || 0;
+            if (bultos < 0) bultos = 0;
+            if (unidades < 0) unidades = 0;
+            filas.push({
+                numero: fila.querySelector('.albaran-numero').value || '-',
+                seccion: seccion,
+                origen: fila.querySelector('.albaran-origen').value,
+                producto: fila.querySelector('.albaran-producto').value,
+                bultos: bultos,
+                unidades: unidades
+            });
+        });
+        return filas;
+    }
+
     function leerSeccion(seccion) {
         var bultos = 0, bultosEspana = 0, bultosMexico = 0;
-        document.querySelectorAll('#albaranes-' + seccion + ' .albaran-row').forEach(function (fila) {
-            var n = Number(fila.querySelector('.albaran-bultos').value) || 0;
-            if (n < 0) n = 0;
-            var origen = fila.querySelector('.albaran-origen').value;
-            bultos += n;
-            if (origen === 'espana') bultosEspana += n;
-            else bultosMexico += n;
+        var unidades = 0, unidadesEspana = 0, unidadesMexico = 0;
+        var unidadesPorProducto = { paqueteria: 0, cuelga: 0, calzado: 0 };
+        leerAlbaranes(seccion).forEach(function (f) {
+            bultos += f.bultos;
+            unidades += f.unidades;
+            if (f.origen === 'espana') { bultosEspana += f.bultos; unidadesEspana += f.unidades; }
+            else { bultosMexico += f.bultos; unidadesMexico += f.unidades; }
+            if (unidadesPorProducto[f.producto] !== undefined) unidadesPorProducto[f.producto] += f.unidades;
         });
         var cubetas = bultos * CUBETAS_POR_BULTO;
         var cubetasBuffer = cubetas * PCT_BUFFER;
@@ -1058,6 +1084,10 @@ if(btnGuardarAco) {
             bultos: bultos,
             bultosEspana: bultosEspana,
             bultosMexico: bultosMexico,
+            unidades: unidades,
+            unidadesEspana: unidadesEspana,
+            unidadesMexico: unidadesMexico,
+            unidadesPorProducto: unidadesPorProducto,
             cubetas: cubetas,
             cubetasBuffer: cubetasBuffer,
             cubetasPiso: cubetasPiso,
@@ -1082,6 +1112,7 @@ if(btnGuardarAco) {
         pintar('detalle-senora-bultos', s.bultos);
         pintar('detalle-senora-bultos-espana', s.bultosEspana);
         pintar('detalle-senora-bultos-mexico', s.bultosMexico);
+        pintar('detalle-senora-unidades', s.unidades);
         pintar('detalle-caballero-buffer', c.buffer);
         pintar('detalle-caballero-piso', c.piso);
         pintar('detalle-caballero-cubetas', formatearCubetas(c.cubetas));
@@ -1090,6 +1121,7 @@ if(btnGuardarAco) {
         pintar('detalle-caballero-bultos', c.bultos);
         pintar('detalle-caballero-bultos-espana', c.bultosEspana);
         pintar('detalle-caballero-bultos-mexico', c.bultosMexico);
+        pintar('detalle-caballero-unidades', c.unidades);
         var cubetasTotal = s.cubetas + c.cubetas;
         var cubetasBufferTotal = cubetasTotal * PCT_BUFFER;
         var cubetasPisoTotal = cubetasTotal * PCT_PISO;
@@ -1127,8 +1159,38 @@ if(btnGuardarAco) {
         });
     });
 
-    /* PDF del Conteo a detalle: plegables y cubetas por sección
-       más la lista de albaranes capturados. */
+    /* Iconos de producto dibujados con vectores para el PDF
+       (jsPDF no carga SVG): camiseta = Paquetería,
+       chamarra = Cuelga (confección), botita = Calzado.
+       Dibuja el icono centrado en (cx, cy) con tamaño s,
+       con segmentos de línea en coordenadas absolutas. */
+    function dibujarIconoPdf(doc, tipo, cx, cy, s) {
+        var h = s / 2;
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.45);
+        function polilinea(puntos) {
+            for (var i = 0; i < puntos.length - 1; i++) {
+                doc.line(cx + puntos[i][0] * h, cy + puntos[i][1] * h, cx + puntos[i + 1][0] * h, cy + puntos[i + 1][1] * h);
+            }
+        }
+        if (tipo === 'paqueteria') {
+            /* Camiseta: cuello, mangas y cuerpo. */
+            polilinea([[-0.45, -0.7], [-0.95, -0.5], [-0.75, 0], [-0.45, -0.2], [-0.45, 1], [0.45, 1], [0.45, -0.2], [0.75, 0], [0.95, -0.5], [0.45, -0.7], [0, -0.35], [-0.45, -0.7]]);
+        } else if (tipo === 'cuelga') {
+            /* Chamarra: mangas largas, cuello en V y línea central. */
+            polilinea([[-0.4, -1], [-1, -0.7], [-0.85, 0.2], [-0.5, 0.1], [-0.5, 1], [0.5, 1], [0.5, 0.1], [0.85, 0.2], [1, -0.7], [0.4, -1], [0, -0.5], [-0.4, -1]]);
+            doc.line(cx, cy - 0.5 * h, cx, cy + h);
+        } else if (tipo === 'calzado') {
+            /* Botita: caña vertical y pie hacia la derecha. */
+            polilinea([[-0.35, -1], [0.35, -1], [0.35, 0.1], [1, 0.5], [1, 1], [-0.7, 1], [-0.7, 0.45], [-0.35, 0.1], [-0.35, -1]]);
+        }
+    }
+
+    /* PDF del Conteo a detalle: arriba los plegables por sección
+       en grande; abajo, los albaranes en una tabla por origen
+       (España y México), con Señora primero y Caballero después
+       con sombreado distinto, y al final de cada tabla los
+       totales de unidades por producto, solo con el icono. */
     var btnPdfDetalle = document.getElementById('btn-guardar-pdf-detalle');
     if (btnPdfDetalle) {
         btnPdfDetalle.addEventListener('click', function () {
@@ -1143,59 +1205,118 @@ if(btnGuardarAco) {
             doc.setFontSize(12);
             doc.setFont('helvetica', 'normal');
             doc.text('PULL&BEAR ANDARES 5344   |   Fecha: ' + dateStr, 105, 32, { align: 'center' });
-            doc.setFontSize(10);
-            doc.text('Conteo a detalle · 1 bulto = 1.2 cubetas · 60% Buffer / 40% Piso', 105, 40, { align: 'center' });
+            doc.text('Conteo a detalle', 105, 40, { align: 'center' });
             doc.setTextColor(0, 0, 0);
-            var y = 60;
-            [['senora', 'SEÑORA'], ['caballero', 'CABALLERO']].forEach(function (par) {
-                var seccion = par[0], titulo = par[1];
-                var r = leerSeccion(seccion);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(14);
+
+            /* --- Totales de plegables por sección, en grande --- */
+            var resS = leerSeccion('senora');
+            var resC = leerSeccion('caballero');
+            var y = 58;
+            [['SEÑORA', resS, 15], ['CABALLERO', resC, 110]].forEach(function (item) {
+                var titulo = item[0], r = item[1], x = item[2];
+                var totalPlegables = r.buffer + r.piso;
                 doc.setFillColor(245, 245, 245);
-                doc.rect(15, y - 7, 180, 12, 'F');
-                doc.text(titulo, 20, y);
-                y += 15;
-                doc.setFontSize(12);
+                doc.setDrawColor(220, 220, 220);
+                doc.roundedRect(x, y, 85, 38, 3, 3, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text('TOTAL PLEGABLES ' + titulo, x + 42.5, y + 9, { align: 'center' });
+                doc.setFontSize(26);
+                doc.text(String(totalPlegables), x + 42.5, y + 26, { align: 'center' });
+                doc.setFontSize(11);
                 doc.setFont('helvetica', 'normal');
-                doc.text('Plegables Buffer: ' + r.buffer + '   ·   Piso: ' + r.piso, 20, y);
-                y += 8;
-                doc.text('Cubetas: ' + formatearCubetas(r.cubetas) + '  (Buffer ' + formatearCubetas(r.cubetasBuffer) + ' · Piso ' + formatearCubetas(r.cubetasPiso) + ')', 20, y);
-                y += 8;
-                doc.text('Bultos: ' + r.bultos + '  (' + r.bultosEspana + ' España · ' + r.bultosMexico + ' México)', 20, y);
-                y += 14;
+                doc.text('Buffer ' + r.buffer + '  ·  Piso ' + r.piso, x + 42.5, y + 34, { align: 'center' });
             });
-            var totalCubetas = leerSeccion('senora').cubetas + leerSeccion('caballero').cubetas;
+            y += 46;
+            var totalCubetas = resS.cubetas + resC.cubetas;
             var totalBuffer = Math.ceil((totalCubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE);
             var totalPiso = Math.ceil((totalCubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(14);
-            doc.text('TOTAL GENERAL:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas), 20, y);
-            y += 16;
-            var filas = [];
-            ['senora', 'caballero'].forEach(function (seccion) {
-                document.querySelectorAll('#albaranes-' + seccion + ' .albaran-row').forEach(function (fila) {
-                    filas.push([
-                        fila.querySelector('.albaran-numero').value || '-',
-                        seccion === 'senora' ? 'Señora' : 'Caballero',
-                        fila.querySelector('.albaran-origen').value === 'espana' ? 'España' : 'México',
-                        { paqueteria: 'Paquetería', cuelga: 'Cuelga', calzado: 'Calzado' }[fila.querySelector('.albaran-producto').value],
-                        fila.querySelector('.albaran-bultos').value || '0'
-                    ]);
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Total general:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas), 105, y, { align: 'center' });
+            doc.setTextColor(0, 0, 0);
+            y += 10;
+
+            /* --- Tablas por origen --- */
+            var nombresProducto = { paqueteria: 'Paquetería', cuelga: 'Cuelga', calzado: 'Calzado' };
+            [['espana', 'ESPAÑA'], ['mexico', 'MÉXICO']].forEach(function (origenPar) {
+                var origen = origenPar[0], tituloOrigen = origenPar[1];
+                var filasOrigen = [];
+                ['senora', 'caballero'].forEach(function (seccion) {
+                    leerAlbaranes(seccion).forEach(function (f) {
+                        if (f.origen === origen) filasOrigen.push(f);
+                    });
                 });
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.setFillColor(17, 17, 17);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(15, y - 6, 180, 11, 'F');
+                doc.text(tituloOrigen, 20, y + 2);
+                doc.setTextColor(0, 0, 0);
+                y += 12;
+                if (!filasOrigen.length) {
+                    doc.setFontSize(11);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(120, 120, 120);
+                    doc.text('Sin albaranes capturados.', 20, y);
+                    doc.setTextColor(0, 0, 0);
+                    y += 8;
+                } else {
+                    var cuerpo = filasOrigen.map(function (f) {
+                        return [
+                            f.numero,
+                            f.seccion === 'senora' ? 'Señora' : 'Caballero',
+                            nombresProducto[f.producto] || f.producto,
+                            String(f.bultos),
+                            String(f.unidades)
+                        ];
+                    });
+                    doc.autoTable({
+                        startY: y,
+                        head: [['Nº albarán', 'Sección', 'Producto', 'Bultos', 'Unidades']],
+                        body: cuerpo,
+                        theme: 'grid',
+                        headStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
+                        bodyStyles: { halign: 'center', textColor: [40, 40, 40] },
+                        margin: { left: 15, right: 15 },
+                        styles: { fontSize: 10, cellPadding: 3, lineColor: [220, 220, 220] },
+                        didParseCell: function (data) {
+                            if (data.section === 'body') {
+                                var esCaballero = filasOrigen[data.row.index].seccion === 'caballero';
+                                data.cell.styles.fillColor = esCaballero ? [232, 240, 248] : [255, 255, 255];
+                            }
+                        }
+                    });
+                    y = doc.lastAutoTable.finalY + 6;
+                }
+                /* Totales del origen: unidades y por producto,
+                   solo con el icono y el número. */
+                var totUnidades = 0;
+                var totProducto = { paqueteria: 0, cuelga: 0, calzado: 0 };
+                filasOrigen.forEach(function (f) {
+                    totUnidades += f.unidades;
+                    if (totProducto[f.producto] !== undefined) totProducto[f.producto] += f.unidades;
+                });
+                var altoFranja = 16;
+                doc.setFillColor(245, 245, 245);
+                doc.setDrawColor(220, 220, 220);
+                doc.roundedRect(15, y, 180, altoFranja, 2, 2, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text('Total unidades: ' + totUnidades, 20, y + 10.5);
+                var xIcono = 105;
+                [['cuelga', 'confección'], ['calzado', 'calzado'], ['paqueteria', 'paquetería']].forEach(function (par) {
+                    var tipo = par[0];
+                    dibujarIconoPdf(doc, tipo, xIcono, y + altoFranja / 2, 9);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(12);
+                    doc.text(String(totProducto[tipo]), xIcono + 7, y + 10.5);
+                    xIcono += 28;
+                });
+                y += altoFranja + 12;
             });
-            if (filas.length) {
-                doc.autoTable({
-                    startY: y,
-                    head: [['Nº albarán', 'Sección', 'Origen', 'Producto', 'Bultos']],
-                    body: filas,
-                    theme: 'grid',
-                    headStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
-                    bodyStyles: { halign: 'center', textColor: [40, 40, 40] },
-                    margin: { left: 15, right: 15 },
-                    styles: { fontSize: 10, cellPadding: 3, lineColor: [220, 220, 220] }
-                });
-            }
+
             doc.setFontSize(10);
             doc.setTextColor(150, 150, 150);
             doc.text('Generado automáticamente desde Procesos P&B App', 105, 282, { align: 'center' });
@@ -1219,4 +1340,43 @@ if(btnGuardarAco) {
         if (lista) lista.appendChild(crearFilaAlbaran(seccion));
     });
     recalcular();
+})();
+
+/* =========================================
+   INTERRUPTOR DE SECCIÓN (SOLO PRUEBAS)
+   En Material de Camión, tanto en Conteo simple
+   como en Conteo a detalle, solo se muestra una
+   sección (Señora o Caballero) a la vez para no
+   tener que bajar la pantalla al capturar. La
+   sección oculta conserva sus datos; solo cambia
+   la vista. Los totales generales siguen visibles.
+   ========================================= */
+(function interruptorSeccion() {
+    document.querySelectorAll('.seccion-switch').forEach(function (grupo) {
+        grupo.querySelectorAll('.seccion-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var ambito = btn.dataset.ambito;
+                var seccion = btn.dataset.seccion;
+                grupo.querySelectorAll('.seccion-btn').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+                if (ambito === 'simple') {
+                    var cardSenora = document.getElementById('card-senora');
+                    var cardCaballero = document.getElementById('card-caballero');
+                    if (cardSenora) cardSenora.hidden = seccion !== 'senora';
+                    if (cardCaballero) cardCaballero.hidden = seccion !== 'caballero';
+                } else if (ambito === 'detalle') {
+                    document.querySelectorAll('.detalle-card').forEach(function (card) {
+                        card.hidden = card.dataset.seccion !== seccion;
+                    });
+                }
+            });
+        });
+    });
+    /* Al cargar, solo se ve Señora en ambos conteos. */
+    var cardCaballero = document.getElementById('card-caballero');
+    if (cardCaballero) cardCaballero.hidden = true;
+    document.querySelectorAll('.detalle-card').forEach(function (card) {
+        card.hidden = card.dataset.seccion !== 'senora';
+    });
 })();

@@ -962,7 +962,7 @@ if(btnGuardarAco) {
 
 /* =========================================
    CONTEO A DETALLE (SOLO PRUEBAS) — conteo-detalle-logic
-   1 bulto = 1.2 cubetas. Reparto 60% Buffer / 40% Piso.
+   1 bulto = 1.12 cubetas. Reparto 60% Buffer / 40% Piso.
    Plegables Buffer = ceil(cubetas Buffer / 5)
    Plegables Piso = ceil(cubetas Piso / 4)
    Los plegables se redondean hacia arriba para que el
@@ -970,7 +970,7 @@ if(btnGuardarAco) {
    del Conteo simple.
    ========================================= */
 (function conteoDetalle() {
-    var CUBETAS_POR_BULTO = 1.2;
+    var CUBETAS_POR_BULTO = 1.12;
     var PCT_BUFFER = 0.6;
     var PCT_PISO = 0.4;
     var CUBETAS_BUFFER_PLEGABLE = 5;
@@ -1143,10 +1143,11 @@ if(btnGuardarAco) {
         var totalPisoPlegables = Math.ceil(cubetasPisoTotal / CUBETAS_PISO_PLEGABLE);
         pintar('detalle-total-buffer', totalBufferPlegables);
         pintar('detalle-total-piso', totalPisoPlegables);
-        /* Ruedines: un ruedín por cada plegable físico, sin importar
-           si es de Buffer o de Piso; se suman los plegables de
-           Señora y de Caballero (los de las tarjetas). */
-        pintar('detalle-total-ruedines', s.buffer + s.piso + c.buffer + c.piso);
+        /* Ruedines: un ruedín por cada plegable del total general,
+           sin importar si es de Buffer o de Piso; se calculan desde
+           las cubetas totales, igual que la línea del total general,
+           para que la línea siempre cuadre (Buffer + Piso = Ruedines). */
+        pintar('detalle-total-ruedines', totalBufferPlegables + totalPisoPlegables);
         pintar('detalle-total-cubetas', formatearCubetas(cubetasTotal));
         pintar('detalle-total-cubetas-buffer', formatearCubetas(cubetasBufferTotal));
         pintar('detalle-total-cubetas-piso', formatearCubetas(cubetasPisoTotal));
@@ -1450,10 +1451,10 @@ if(btnGuardarAco) {
             var totalPiso = Math.ceil((totalCubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE);
             doc.setFontSize(10);
             doc.setTextColor(100, 100, 100);
-            /* Ruedines: un ruedín por cada plegable físico; se suman
-               los plegables de Señora y de Caballero (los de los
-               recuadros de arriba). */
-            var totalRuedines = resS.buffer + resS.piso + resC.buffer + resC.piso;
+            /* Ruedines: un ruedín por cada plegable del total general;
+               se calculan desde las cubetas totales, igual que Buffer
+               y Piso de esta misma línea, para que siempre cuadre. */
+            var totalRuedines = totalBuffer + totalPiso;
             doc.text('Total general:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas) + '  ·  Ruedines: ' + totalRuedines, 105, y, { align: 'center' });
             doc.setTextColor(0, 0, 0);
             y += 10;

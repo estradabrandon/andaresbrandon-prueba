@@ -1547,6 +1547,99 @@ if(btnGuardarAco) {
                 y += altoFranja + 12;
             });
 
+            /* --- Resumen de totales al final: bultos y unidades
+               por sección y por origen, con el desglose por
+               producto (bultos · unidades) y el total sumado. --- */
+            var resumenFilas = [];
+            [['senora', 'Señora'], ['caballero', 'Caballero']].forEach(function (secPar) {
+                var sec = secPar[0], nombreSec = secPar[1];
+                var porOrigen = {};
+                [['espana', 'España'], ['mexico', 'México']].forEach(function (o) {
+                    porOrigen[o[0]] = { nombre: o[1], bultos: 0, unidades: 0, bultosProd: { paqueteria: 0, cuelga: 0, calzado: 0 }, udsProd: { paqueteria: 0, cuelga: 0, calzado: 0 } };
+                });
+                leerAlbaranes(sec).forEach(function (f) {
+                    var r = porOrigen[f.origen];
+                    if (!r) return;
+                    r.bultos += f.bultos;
+                    r.unidades += f.unidades;
+                    if (r.bultosProd[f.producto] !== undefined) {
+                        r.bultosProd[f.producto] += f.bultos;
+                        r.udsProd[f.producto] += f.unidades;
+                    }
+                });
+                ['espana', 'mexico'].forEach(function (o) {
+                    var r = porOrigen[o];
+                    resumenFilas.push({ seccion: nombreSec, origen: r.nombre, bultos: r.bultos, unidades: r.unidades, bp: r.bultosProd, up: r.udsProd, clase: 'origen' });
+                });
+                var tot = { bultos: 0, unidades: 0, bultosProd: { paqueteria: 0, cuelga: 0, calzado: 0 }, udsProd: { paqueteria: 0, cuelga: 0, calzado: 0 } };
+                ['espana', 'mexico'].forEach(function (o) {
+                    var r = porOrigen[o];
+                    tot.bultos += r.bultos;
+                    tot.unidades += r.unidades;
+                    ['paqueteria', 'cuelga', 'calzado'].forEach(function (p) { tot.bultosProd[p] += r.bultosProd[p]; tot.udsProd[p] += r.udsProd[p]; });
+                });
+                resumenFilas.push({ seccion: nombreSec, origen: 'Total', bultos: tot.bultos, unidades: tot.unidades, bp: tot.bultosProd, up: tot.udsProd, clase: 'total-seccion' });
+            });
+            var granTot = { bultos: 0, unidades: 0, bultosProd: { paqueteria: 0, cuelga: 0, calzado: 0 }, udsProd: { paqueteria: 0, cuelga: 0, calzado: 0 } };
+            resumenFilas.forEach(function (r) {
+                if (r.clase !== 'total-seccion') return;
+                granTot.bultos += r.bultos;
+                granTot.unidades += r.unidades;
+                ['paqueteria', 'cuelga', 'calzado'].forEach(function (p) { granTot.bultosProd[p] += r.bp[p]; granTot.udsProd[p] += r.up[p]; });
+            });
+            resumenFilas.push({ seccion: 'TOTAL GENERAL', origen: '', bultos: granTot.bultos, unidades: granTot.unidades, bp: granTot.bultosProd, up: granTot.udsProd, clase: 'total-general' });
+
+            /* Si ya no cabe en la hoja, el resumen empieza en una hoja nueva. */
+            if (y > 190) { doc.addPage(); y = 20; }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.setFillColor(17, 17, 17);
+            doc.setTextColor(255, 255, 255);
+            doc.rect(15, y - 6, 180, 11, 'F');
+            doc.text('RESUMEN DE TOTALES', 20, y + 2);
+            doc.setTextColor(0, 0, 0);
+            y += 12;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Paquetería, Cuelga y Calzado muestran bultos · unidades.', 20, y);
+            doc.setTextColor(0, 0, 0);
+            y += 6;
+            doc.autoTable({
+                startY: y,
+                head: [['Sección', 'Origen', 'Bultos', 'Unidades', 'Paquetería', 'Cuelga', 'Calzado']],
+                body: resumenFilas.map(function (r) {
+                    return [
+                        r.seccion,
+                        r.origen,
+                        String(r.bultos),
+                        String(r.unidades),
+                        r.bp.paqueteria + ' · ' + r.up.paqueteria,
+                        r.bp.cuelga + ' · ' + r.up.cuelga,
+                        r.bp.calzado + ' · ' + r.up.calzado
+                    ];
+                }),
+                theme: 'grid',
+                headStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
+                bodyStyles: { halign: 'center', textColor: [40, 40, 40] },
+                margin: { left: 15, right: 15 },
+                styles: { fontSize: 10, cellPadding: 3, lineColor: [220, 220, 220] },
+                didParseCell: function (data) {
+                    if (data.section !== 'body') return;
+                    var fila = resumenFilas[data.row.index];
+                    if (fila.clase === 'total-seccion') {
+                        data.cell.styles.fillColor = [235, 235, 235];
+                        data.cell.styles.fontStyle = 'bold';
+                    } else if (fila.clase === 'total-general') {
+                        data.cell.styles.fillColor = [210, 210, 210];
+                        data.cell.styles.fontStyle = 'bold';
+                    } else if (fila.seccion === 'Caballero') {
+                        data.cell.styles.fillColor = [232, 240, 248];
+                    }
+                }
+            });
+            y = doc.lastAutoTable.finalY + 6;
+
             doc.setFontSize(10);
             doc.setTextColor(150, 150, 150);
             doc.text('Generado automáticamente desde Procesos P&B App', 105, 282, { align: 'center' });

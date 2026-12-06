@@ -1602,7 +1602,7 @@ if(btnGuardarAco) {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(9);
             doc.setTextColor(100, 100, 100);
-            doc.text('Paquetería, Cuelga y Calzado muestran bultos · unidades.', 20, y);
+            doc.text('En Paquetería, Cuelga y Calzado: b = bultos, u = unidades.', 20, y);
             doc.setTextColor(0, 0, 0);
             y += 6;
             doc.autoTable({
@@ -1614,9 +1614,9 @@ if(btnGuardarAco) {
                         r.origen,
                         String(r.bultos),
                         String(r.unidades),
-                        r.bp.paqueteria + ' · ' + r.up.paqueteria,
-                        r.bp.cuelga + ' · ' + r.up.cuelga,
-                        r.bp.calzado + ' · ' + r.up.calzado
+                        r.bp.paqueteria + ' b · ' + r.up.paqueteria + ' u',
+                        r.bp.cuelga + ' b · ' + r.up.cuelga + ' u',
+                        r.bp.calzado + ' b · ' + r.up.calzado + ' u'
                     ];
                 }),
                 theme: 'grid',

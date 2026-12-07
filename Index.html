@@ -252,7 +252,7 @@
         <div style="text-align: center; margin-bottom: 30px;">
           <div style="font-size: 13px; font-weight: 600; color: #000000; letter-spacing: 1px; text-transform: uppercase;">
               <span id="cm-fecha-hoy"></span> VS - 
-              <input type="number" id="cm-dias-input" class="inline-date-input" value="14" min="1">
+              <input type="number" id="cm-dias-input" class="inline-date-input" value="10" min="1">
               DÍAS. (<span id="cm-fecha-pasada"></span>)
           </div>
       </div>
@@ -286,14 +286,9 @@
                         <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
                     </tr>
                     <tr>
-                        <td>Rank. Marked</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="number" data-inverse="true"><span class="cm-diff"></span></td>
-                    </tr>
-                    <tr>
-                        <td>Rank. World</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="number" data-inverse="true"><span class="cm-diff"></span></td>
+                        <td>Target</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
                     </tr>
                 </tbody>
             </table>
@@ -361,6 +356,68 @@
             </div>
         </div>
 
+        <div class="dual-tables">
+            <div class="table-container">
+                <div class="table-caption">Ropa</div>
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th class="th-fecha-pasada"></th>
+                            <th class="th-fecha-hoy"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Merma</td>
+                            <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
+                            <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Importe</td>
+                            <td><input class="cm-input past-val" inputmode="decimal" data-type="money"></td>
+                            <td><input class="cm-input curr-val" inputmode="decimal" data-type="money"><span class="cm-diff"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Unidades</td>
+                            <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
+                            <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <div class="table-caption">Calzado</div>
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th class="th-fecha-pasada"></th>
+                        <th class="th-fecha-hoy"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Merma</td>
+                            <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
+                            <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Importe</td>
+                            <td><input class="cm-input past-val" inputmode="decimal" data-type="money"></td>
+                            <td><input class="cm-input curr-val" inputmode="decimal" data-type="money"><span class="cm-diff"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Unidades</td>
+                            <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
+                            <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div class="table-container">
             <div class="table-caption">Evidencias RFID</div>
             <table class="cm-table">
@@ -372,11 +429,6 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>Probador</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
-                    </tr>
                     <tr>
                         <td>Alarmas</td>
                         <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
@@ -420,9 +472,9 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Rendimiento</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent" data-inverse="true"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent" data-inverse="true"><span class="cm-diff"></span></td>
+                        <td>% Fuera de horario</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
                     </tr>
                     <tr>
                         <td>Uds Pedestales</td>
@@ -450,14 +502,14 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Tickets</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
+                        <td>DIF. EPC</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
                     </tr>
                     <tr>
-                        <td>Devoluciones</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
+                        <td>CANC. ALARM</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
                     </tr>
                     <tr>
                         <td>Manual</td>
@@ -469,7 +521,7 @@
         </div>
 
         <div class="table-container">
-            <div class="table-caption">Probadores</div>
+            <div class="table-caption">Operativo</div>
             <table class="cm-table">
                 <thead>
                     <tr>
@@ -480,14 +532,24 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Unidades</td>
-                        <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
-                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
+                        <td>Frescura (meta &gt;75%)</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent" data-inverse="true"><span class="cm-diff"></span></td>
                     </tr>
                     <tr>
-                        <td>Porcentaje</td>
+                        <td>Cobertura (meta &gt;95%)</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent" data-inverse="true"><span class="cm-diff"></span></td>
+                    </tr>
+                    <tr>
+                        <td>Corr. Devo (meta &lt;1%)</td>
                         <td><input class="cm-input past-val" inputmode="decimal" data-type="percent"></td>
                         <td><input class="cm-input curr-val" inputmode="decimal" data-type="percent"><span class="cm-diff"></span></td>
+                    </tr>
+                    <tr>
+                        <td>Corr. Devo Uds</td>
+                        <td><input class="cm-input past-val" inputmode="decimal" data-type="number"></td>
+                        <td><input class="cm-input curr-val" inputmode="decimal" data-type="number"><span class="cm-diff"></span></td>
                     </tr>
                 </tbody>
             </table>
@@ -650,6 +712,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
   <!-- ENLACE AL ARCHIVO JS -->
-  <script src="Js/app.js?v=20261206-2"></script>
+  <script src="Js/app.js?v=20261207-1"></script>
 </body>
 </html>

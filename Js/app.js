@@ -1100,6 +1100,25 @@ if(btnGuardarAco) {
         };
     }
 
+    /* Plegables por grupo de producto: ropa = cuelga + paquetería,
+       calzado aparte. Cada grupo se redondea hacia arriba por
+       separado, porque el material se saca de almacenes distintos
+       (interno = ropa, externo = calzado); por eso la suma de los
+       dos grupos puede dar un plegable más que el total general. */
+    function plegablesPorGrupo(esCalzado) {
+        var bultos = 0;
+        ['senora', 'caballero'].forEach(function (sec) {
+            leerAlbaranes(sec).forEach(function (f) {
+                if ((f.producto === 'calzado') === esCalzado) bultos += f.bultos;
+            });
+        });
+        var cubetas = bultos * CUBETAS_POR_BULTO;
+        return {
+            buffer: Math.ceil((cubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE),
+            piso: Math.ceil((cubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE)
+        };
+    }
+
     function pintar(id, valor) {
         var el = document.getElementById(id);
         if (el) el.textContent = valor;
@@ -1142,6 +1161,10 @@ if(btnGuardarAco) {
         pintar('detalle-total-cubetas-buffer', formatearCubetas(cubetasBufferTotal));
         pintar('detalle-total-cubetas-piso', formatearCubetas(cubetasPisoTotal));
         pintar('detalle-total-bultos', s.bultos + c.bultos);
+        var ropa = plegablesPorGrupo(false);
+        var calz = plegablesPorGrupo(true);
+        pintar('detalle-total-ropa', 'Buffer ' + ropa.buffer + ' · Piso ' + ropa.piso);
+        pintar('detalle-total-calzado', 'Buffer ' + calz.buffer + ' · Piso ' + calz.piso);
     }
 
     /* Carrusel: coloca las cartas de una sección — la actual
@@ -1447,7 +1470,20 @@ if(btnGuardarAco) {
             var totalRuedines = totalBuffer + totalPiso;
             doc.text('Total general:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas) + '  ·  Ruedines: ' + totalRuedines, 105, y, { align: 'center' });
             doc.setTextColor(0, 0, 0);
-            y += 10;
+            /* Desglose del material por almacén: ropa (cuelga +
+               paquetería) se saca del almacén interno y calzado
+               del externo. Cada grupo se redondea hacia arriba
+               por separado, así que la suma de los dos puede dar
+               un plegable más que el total general. */
+            var ropa = plegablesPorGrupo(false);
+            var calz = plegablesPorGrupo(true);
+            y += 7;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.text('Ropa:  Buffer ' + ropa.buffer + '  ·  Piso ' + ropa.piso, 105, y, { align: 'center' });
+            y += 7;
+            doc.text('Calzado:  Buffer ' + calz.buffer + '  ·  Piso ' + calz.piso, 105, y, { align: 'center' });
+            y += 8;
 
             /* --- Tablas por origen --- */
             /* Una fila está vacía si no tiene número útil (sigue

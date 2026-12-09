@@ -909,6 +909,10 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     font-weight: 700;
     margin-bottom: 8px;
 }
+.detalle-total .detalle-subtotales { border-top: 1px solid rgba(255,255,255,0.2); margin-top: 10px; padding-top: 8px; }
+.detalle-total .detalle-subtotal { display: flex; justify-content: space-between; align-items: center; max-width: 320px; margin: 2px auto; font-size: 14px; }
+.detalle-total .detalle-subtotal span:first-child { color: rgba(255,255,255,0.8); }
+.detalle-total .detalle-subtotal span:last-child { font-weight: 600; }
 #conteo-detalle .save-btn-container { margin-top: 15px; margin-bottom: 0; }
 
 /* =========================================

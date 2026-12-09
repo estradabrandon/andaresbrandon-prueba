@@ -775,7 +775,7 @@ function calcAco() {
     acoTotal.textContent = "$" + formatMoney(suma);
     const diff = suma - parseLocaleNumber(acoPrev.value);
     acoDiff.textContent = "$" + formatMoney(diff);
-    acoDiff.style.color = diff < 0 ? "var(--red-alert)" : "#000000";
+    acoDiff.style.color = diff < 0 ? "var(--red-alert)" : "#ffffff";
 }
 acoPrev.addEventListener("input", (e) => formatInputListener(e, calcAco));
 acoInputs.forEach(inp => inp.addEventListener("input", (e) => formatInputListener(e, calcAco)));

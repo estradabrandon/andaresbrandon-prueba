@@ -440,6 +440,26 @@ body{
 
 select.aco-input-text option { background-color: #121212; color: #ffffff; }
 
+/* Fondo físico ACO: formato ordenado (tarjetas blancas, filas alineadas) */
+#section-aco .aco-card { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+#section-aco .aco-field + .aco-field { margin-top: 14px; }
+#section-aco .aco-group-title { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+#section-aco .aco-row-head, #section-aco .money-row { display: grid; grid-template-columns: 64px 1fr 110px; align-items: center; gap: 10px; }
+#section-aco .aco-row-head { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #999; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.1); }
+#section-aco .aco-row-head span:nth-child(2), #section-aco .aco-row-head span:nth-child(3) { text-align: right; }
+#section-aco .money-row { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+#section-aco .money-row:last-child { border-bottom: none; padding-bottom: 0; }
+#section-aco .money-label { font-size: 17px; font-weight: 700; color: #000; }
+#section-aco .money-input { width: 100%; font-size: 17px; text-align: right; color: #000; }
+#section-aco .aco-importe { font-size: 15px; font-weight: 600; text-align: right; color: #000; font-variant-numeric: tabular-nums; }
+#section-aco .aco-totals { background: #000; color: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+#section-aco .aco-total-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 15px; }
+#section-aco .aco-total-main { font-family: 'Playfair Display', serif; font-size: 26px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 12px; margin-bottom: 6px; }
+#section-aco .aco-total-main span:last-child { font-weight: 700; }
+#section-aco .aco-totals .input-money-wrapper { border-bottom-color: rgba(255,255,255,0.4); }
+#section-aco .aco-totals .small-input { color: #fff; }
+#section-aco .aco-totals .money-symbol { color: #aaa; }
+
 /* === ANIMACIÓN DE HOJAS Y NIEVE === */
 .estacion-particula {
     position: fixed;

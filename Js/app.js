@@ -745,173 +745,6 @@ document.querySelectorAll('.cm-input').forEach(inp => {
     });
 });
 
-/* === RECARGA ACO === */
-const recContainer = document.getElementById("section-recarga");
-const recInputs = recContainer.querySelectorAll(".money-input");
-const recTotal = document.getElementById("recarga-total");
-const recPrev = document.getElementById("recarga-previo");
-const recDiff = document.getElementById("recarga-diferencia");
-
-function calcRecarga() {
-    let suma = 0;
-    recInputs.forEach(inp => { suma += (parseLocaleNumber(inp.value) * parseFloat(inp.dataset.val)); });
-    recTotal.textContent = "$" + formatMoney(suma);
-    const diff = suma - parseLocaleNumber(recPrev.value);
-    recDiff.textContent = "$" + formatMoney(diff);
-    recDiff.style.color = diff < 0 ? "var(--red-alert)" : "#000000";
-}
-recPrev.addEventListener("input", (e) => formatInputListener(e, calcRecarga));
-recInputs.forEach(inp => inp.addEventListener("input", (e) => formatInputListener(e, calcRecarga)));
-
-/* === FONDO FÍSICO ACO === */
-const acoContainer = document.getElementById("section-aco");
-const acoInputs = acoContainer.querySelectorAll(".money-input");
-const acoTotal = document.getElementById("aco-total");
-const acoPrev = document.getElementById("aco-previo");
-const acoDiff = document.getElementById("aco-diferencia");
-const inpNom = document.getElementById("aco-nombre");
-const inpCod = document.getElementById("aco-codigo");
-
-// Limitar y formatear Nombre y Código (sin la firma web)
-if(inpNom) inpNom.addEventListener("input", (e) => { 
-    e.target.value = e.target.value.replace(/[^a-zA-ZñÑáéíóúÁÉÍÓÚ\s]/g, '').toUpperCase(); 
-});
-if(inpCod) inpCod.addEventListener("input", (e) => { 
-    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,6); 
-});
-
-function calcAco() {
-    let suma = 0;
-    acoInputs.forEach(inp => { suma += (parseLocaleNumber(inp.value) * parseFloat(inp.dataset.val)); });
-    acoTotal.textContent = "$" + formatMoney(suma);
-    const diff = suma - parseLocaleNumber(acoPrev.value);
-    acoDiff.textContent = "$" + formatMoney(diff);
-    acoDiff.style.color = diff < 0 ? "var(--red-alert)" : "#000000";
-}
-acoPrev.addEventListener("input", (e) => formatInputListener(e, calcAco));
-acoInputs.forEach(inp => inp.addEventListener("input", (e) => formatInputListener(e, calcAco)));
-
-/* === LÓGICA GENERAR PDF FONDO FÍSICO === */
-const btnGuardarAco = document.getElementById("btn-guardar-aco");
-if(btnGuardarAco) {
-    btnGuardarAco.addEventListener("click", () => {
-        const doc = new window.jspdf.jsPDF();
-
-        // 1. Diseño del Encabezado (Sin fondo negro para ahorrar tinta)
-        doc.setTextColor(0, 0, 0); // Texto negro
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(22);
-        doc.text("FONDO FÍSICO ACO", 105, 22, { align: "center" });
-        
-        doc.setFontSize(12);
-        doc.setFont("helvetica", "normal");
-        const dateToday = document.getElementById("aco-fecha").textContent;
-        doc.text(`PULL&BEAR ANDARES 5344   |   Fecha: ${dateToday}`, 105, 32, { align: "center" });
-
-        // Línea separadora elegante
-        doc.setDrawColor(200, 200, 200);
-        doc.setLineWidth(0.5);
-        doc.line(15, 38, 195, 38);
-
-        // 2. Datos del Empleado
-        const nombreEmp = inpNom.value || "NO ESPECIFICADO";
-        const codigoEmp = inpCod.value || "------";
-
-        doc.setFontSize(14);
-        doc.setFont("helvetica", "bold");
-        doc.text("DATOS DEL EMPLEADO", 105, 50, { align: "center" });
-        doc.setFontSize(12);
-        doc.setFont("helvetica", "normal");
-        doc.text(`${nombreEmp}`, 105, 58, { align: "center" });
-        doc.text(`${codigoEmp}`, 105, 65, { align: "center" });
-
-        // 3. Desglose de Efectivo (Tabla estructurada AutoTable)
-        doc.setFontSize(14);
-        doc.setFont("helvetica", "bold");
-        doc.text("DESGLOSE DE EFECTIVO", 105, 80, { align: "center" });
-
-        // Preparar los datos en formato de tabla (Monedas vs Billetes)
-        const valoresIzquierda = [1, 2, 5, 10, 20];
-        const valoresDerecha = [50, 100, 200, 500, 1000];
-        let datosTabla = [];
-
-        for(let i = 0; i < 5; i++) {
-            // Obtener datos lado izquierdo (Monedas)
-            let valIzq = valoresIzquierda[i];
-            let inpIzq = Array.from(acoInputs).find(inp => Number(inp.dataset.val) === valIzq);
-            let cantIzq = inpIzq ? (inpIzq.value || "0") : "0";
-            let impIzq = "$" + (Number(cantIzq.replace(/,/g,'')) * valIzq).toLocaleString('es-MX', {minimumFractionDigits: 2});
-
-            // Obtener datos lado derecho (Billetes)
-            let valDer = valoresDerecha[i];
-            let inpDer = Array.from(acoInputs).find(inp => Number(inp.dataset.val) === valDer);
-            let cantDer = inpDer ? (inpDer.value || "0") : "0";
-            let impDer = "$" + (Number(cantDer.replace(/,/g,'')) * valDer).toLocaleString('es-MX', {minimumFractionDigits: 2});
-
-            datosTabla.push([`$${valIzq}`, cantIzq, impIzq, `$${valDer}`, cantDer, impDer]);
-        }
-
-        // Dibujar la tabla
-        doc.autoTable({
-            startY: 85,
-            head: [['Monedas', 'Cantidad', 'Importe', 'Billetes', 'Cantidad', 'Importe']],
-            body: datosTabla,
-            theme: 'grid',
-            headStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
-            bodyStyles: { halign: 'center', textColor: [40, 40, 40] },
-            columnStyles: { 
-                0: { fontStyle: 'bold' }, 
-                2: { halign: 'right' }, // Importe izquierdo alineado a la derecha
-                3: { fontStyle: 'bold' },
-                5: { halign: 'right' }  // Importe derecho alineado a la derecha
-            },
-            margin: { left: 15, right: 15 },
-            styles: { fontSize: 11, cellPadding: 4, lineColor: [200, 200, 200] }
-        });
-
-        // 4. Totales y Diferencia
-        let finalY = doc.lastAutoTable.finalY + 15; // Empezar debajo de la tabla
-        const total = acoTotal.textContent;
-        const previo = acoPrev.value || "0";
-        const diferencia = acoDiff.textContent;
-
-        doc.setDrawColor(200, 200, 200);
-        doc.line(40, finalY - 5, 170, finalY - 5);
-
-        doc.setFontSize(16);
-        doc.setFont("helvetica", "bold");
-        doc.text(`Total: ${total}`, 105, finalY + 5, { align: "center" });
-        doc.setFontSize(12);
-        doc.setFont("helvetica", "normal");
-        doc.text(`Fondo Previo reflejado: $${previo}`, 105, finalY + 15, { align: "center" });
-        
-        doc.setFont("helvetica", "bold");
-        if (diferencia.includes("-")) { doc.setTextColor(180, 0, 0); }
-        doc.text(`Diferencia: ${diferencia}`, 105, finalY + 25, { align: "center" });
-        doc.setTextColor(0, 0, 0);
-
-        // 5. Línea de Firma
-        let signY = finalY + 60;
-        doc.setDrawColor(0, 0, 0);
-        doc.line(65, signY, 145, signY);
-        doc.setFontSize(12);
-        doc.text(nombreEmp, 105, signY + 7, { align: "center" });
-        doc.setFontSize(10);
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(100, 100, 100);
-        doc.text(`${codigoEmp}`, 105, signY + 13, { align: "center" });
-
-        // 6. Pie de página
-        doc.setFontSize(10);
-        doc.setTextColor(150, 150, 150);
-        doc.text("Generado automáticamente desde Procesos P&B App.", 105, 282, { align: "center" });
-            doc.text("Diseñado y desarrollado por Brandon Estrada.", 105, 288, { align: "center" });
-
-        const nombreArchivo = `Fondo_Fisico_${dateToday.replace(/\s\/\s/g, '-')}.pdf`;
-        doc.save(nombreArchivo);
-    });
-}
-
 });
 /* =========================================
    MEJORAS DINÁMICAS (SOLO PRUEBAS)
@@ -923,7 +756,7 @@ if(btnGuardarAco) {
    cuando llega a la pantalla. Si el navegador no soporta
    IntersectionObserver, se muestra todo de inmediato. */
 (function scrollReveal() {
-    const secciones = document.querySelectorAll('main, #section-qr, #manual-section, #section-analisis, #section-recarga, #section-aco');
+    const secciones = document.querySelectorAll('main, #section-qr, #manual-section, #section-analisis');
     if (!secciones.length) return;
     secciones.forEach(seccion => seccion.classList.add('reveal'));
     if (!('IntersectionObserver' in window)) {
@@ -944,7 +777,7 @@ if(btnGuardarAco) {
 /* 4. Confirmación al guardar PDF: el botón dice "Generando…",
    luego "✓ PDF listo" y vuelve a su texto original. No cambia
    nada del PDF, solo da feedback visible al tocarlo. */
-['btn-guardar-pdf', 'btn-guardar-analisis', 'btn-guardar-aco'].forEach(idBoton => {
+['btn-guardar-pdf', 'btn-guardar-analisis'].forEach(idBoton => {
     const boton = document.getElementById(idBoton);
     if (!boton) return;
     boton.addEventListener('click', () => {

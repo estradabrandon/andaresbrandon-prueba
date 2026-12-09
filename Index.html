@@ -35,8 +35,6 @@
     <a href="#section-qr" data-scroll-to="qr">Generador QR</a>
     <a href="#manual-section" data-scroll-to="manual">Cuenta personas</a>
     <a href="#section-analisis" data-scroll-to="analisis">Análisis Cuadro de Merma</a>
-    <a href="#section-recarga" data-scroll-to="recarga">Recarga ACO</a>
-    <a href="#section-aco" data-scroll-to="aco">Fondo Físico ACO</a>
   </div>
 
   <!-- SECCIÓN HERO -->
@@ -556,102 +554,6 @@
     </div>
   </section>
 
-  <section id="section-recarga" class="money-section">
-    <div class="aco-header">
-        <h2>Recarga ACO</h2>
-        
-    </div>
-    <div class="date-row">
-          <div class="fecha-dinamica" id="recarga-fecha">DD / MM / YYYY</div>
-    </div>
-
-    <div class="aco-money-grid">
-        <div class="col-money">
-            <div class="money-row"><span class="money-label">$1 =</span><input type="text" inputmode="numeric" class="money-input" data-val="1"></div>
-            <div class="money-row"><span class="money-label">$2 =</span><input type="text" inputmode="numeric" class="money-input" data-val="2"></div>
-            <div class="money-row"><span class="money-label">$5 =</span><input type="text" inputmode="numeric" class="money-input" data-val="5"></div>
-            <div class="money-row"><span class="money-label">$10 =</span><input type="text" inputmode="numeric" class="money-input" data-val="10"></div>
-            <div class="money-row"><span class="money-label">$20 =</span><input type="text" inputmode="numeric" class="money-input" data-val="20"></div>
-        </div>
-        <div class="col-money">
-            <div class="money-row"><span class="money-label">$50 =</span><input type="text" inputmode="numeric" class="money-input" data-val="50"></div>
-            <div class="money-row"><span class="money-label">$100 =</span><input type="text" inputmode="numeric" class="money-input" data-val="100"></div>
-            <div class="money-row"><span class="money-label">$200 =</span><input type="text" inputmode="numeric" class="money-input" data-val="200"></div>
-            <div class="money-row"><span class="money-label">$500 =</span><input type="text" inputmode="numeric" class="money-input" data-val="500"></div>
-            <div class="money-row"><span class="money-label">$1,000=</span><input type="text" inputmode="numeric" class="money-input" data-val="1000"></div>
-        </div>
-    </div>
-
-    <div class="footer-container">
-        <div class="total-section">
-            <div class="total-display">Total = <span id="recarga-total">$0</span></div>
-            <div class="small-calc">
-                <span>Importe reflejado:</span>
-                <div class="input-money-wrapper"><span class="money-symbol">$</span><input type="text" inputmode="numeric" id="recarga-previo" class="small-input" placeholder="0"></div>
-            </div>
-            <div class="small-calc">
-                <span>Diferencia:</span>
-                <span id="recarga-diferencia" class="diff-display">$0</span>
-            </div>
-        </div>
-    </div>
-  </section>
-
-  <section id="section-aco" class="money-section">
-    <div class="aco-header">
-        <h2>Fondo físico ACO</h2>
-        
-    </div>
-    <div class="date-row">
-          <div class="fecha-dinamica" id="aco-fecha">DD / MM / YYYY</div>
-    </div>
-    <div class="personal-data-row">
-        <div class="data-group name-group">
-            <label class="aco-label">Nombre Completo</label>
-            <input type="text" class="aco-input-text" id="aco-nombre" placeholder="JUAN PEREZ" autocomplete="off">
-        </div>
-        <div class="data-group code-group">
-            <label class="aco-label">Codigo</label>
-            <input type="text" inputmode="numeric" class="aco-input-text" id="aco-codigo" placeholder="112233" maxlength="6">
-        </div>
-    </div>
-
-    <div class="aco-money-grid">
-        <div class="col-money">
-            <div class="money-row"><span class="money-label">$1 =</span><input type="text" inputmode="numeric" class="money-input" data-val="1"></div>
-            <div class="money-row"><span class="money-label">$2 =</span><input type="text" inputmode="numeric" class="money-input" data-val="2"></div>
-            <div class="money-row"><span class="money-label">$5 =</span><input type="text" inputmode="numeric" class="money-input" data-val="5"></div>
-            <div class="money-row"><span class="money-label">$10 =</span><input type="text" inputmode="numeric" class="money-input" data-val="10"></div>
-            <div class="money-row"><span class="money-label">$20 =</span><input type="text" inputmode="numeric" class="money-input" data-val="20"></div>
-        </div>
-        <div class="col-money">
-            <div class="money-row"><span class="money-label">$50 =</span><input type="text" inputmode="numeric" class="money-input" data-val="50"></div>
-            <div class="money-row"><span class="money-label">$100 =</span><input type="text" inputmode="numeric" class="money-input" data-val="100"></div>
-            <div class="money-row"><span class="money-label">$200 =</span><input type="text" inputmode="numeric" class="money-input" data-val="200"></div>
-            <div class="money-row"><span class="money-label">$500 =</span><input type="text" inputmode="numeric" class="money-input" data-val="500"></div>
-            <div class="money-row"><span class="money-label">$1,000=</span><input type="text" inputmode="numeric" class="money-input" data-val="1000"></div>
-        </div>
-    </div>
-
-    <div class="footer-container">
-      <div class="total-section">
-          <div class="total-display">Total = <span id="aco-total">$0</span></div>
-          <div class="small-calc">
-              <span>Fondo previo:</span>
-              <div class="input-money-wrapper"><span class="money-symbol">$</span><input type="text" inputmode="numeric" id="aco-previo" class="small-input" placeholder="0"></div>
-          </div>
-          <div class="small-calc">
-              <span>Diferencia:</span>
-              <span id="aco-diferencia" class="diff-display">$0</span>
-          </div>
-      </div>
-    </div>
-  
-    <div class="save-btn-container" style="margin-top: 40px; margin-bottom: 0px;">
-      <button id="btn-guardar-aco" class="btn-guardar">Guardar PDF</button>
-    </div>
-  </section>
-  
   <!-- MODAL DE INICIO DE SESIÓN -->
   <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -707,6 +609,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
   <!-- ENLACE AL ARCHIVO JS -->
-  <script src="Js/app.js?v=20261207-1"></script>
+  <script src="Js/app.js?v=20261209-1"></script>
 </body>
 </html>

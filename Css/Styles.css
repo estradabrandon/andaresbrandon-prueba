@@ -709,13 +709,19 @@ input:checked + .season-slider .label-invierno { color: #000000; }
     margin: 0 auto 40px auto;
     padding: 0 15px;
 }
+/* Solo se ve una tarjeta a la vez (la otra queda oculta por
+   el selector de sección), así que la rejilla es de una sola
+   columna centrada: con dos columnas la tarjeta visible
+   quedaba pegada a la izquierda y la mitad derecha vacía,
+   como se vio en el iPad. */
 .detalle-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 16px;
+    justify-content: center;
 }
 @media (min-width: 768px) {
-    .detalle-grid { grid-template-columns: 1fr 1fr; }
+    .detalle-grid { grid-template-columns: minmax(0, 560px); }
 }
 .detalle-card {
     background: #ffffff;

@@ -1550,15 +1550,7 @@ if(btnGuardarAco) {
                 });
                 yFinTablasDesglose = Math.max(yFinTablasDesglose, doc.lastAutoTable.finalY);
             });
-            y = yFinTablasDesglose + 4;
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8);
-            doc.setTextColor(100, 100, 100);
-            doc.text('Cada renglón muestra solo plegables completos (se redondea hacia abajo).', 105, y, { align: 'center' });
-            y += 4;
-            doc.text('El total de la sección se calcula con las cubetas exactas, por eso puede ser mayor que la suma de los tres renglones.', 105, y, { align: 'center' });
-            doc.setTextColor(0, 0, 0);
-            y += 8;
+            y = yFinTablasDesglose + 8;
 
             /* --- Tablas por origen --- */
             /* Una fila está vacía si no tiene número útil (sigue

@@ -1038,6 +1038,12 @@ if(btnGuardarAco) {
             btn.addEventListener('click', function () {
                 fila.querySelectorAll('.producto-opcion').forEach(function (b) { b.classList.toggle('active', b === btn); });
                 fila.querySelector('.albaran-producto').value = btn.dataset.producto;
+                /* El botón de producto no es un input/select, así
+                   que su clic no dispara 'input' ni 'change': sin
+                   esto el bloque Total general no se actualizaba
+                   al cambiar de producto y quedaba desfasado del
+                   PDF (que lee los datos frescos al generarse). */
+                recalcular();
             });
         });
         fila.querySelector('.albaran-quitar').addEventListener('click', function () {

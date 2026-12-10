@@ -1110,13 +1110,30 @@ if(btnGuardarAco) {
        aparte y calzado aparte. Cada grupo se redondea hacia
        arriba por separado, porque el material se prepara por
        separado; por eso la suma de los tres grupos puede dar
-       hasta dos plegables más que el total general. */
+       hasta 2 plegables más que el total general en cada
+       columna (Buffer o Piso). */
     function plegablesPorProducto(producto) {
         var bultos = 0;
         ['senora', 'caballero'].forEach(function (sec) {
             leerAlbaranes(sec).forEach(function (f) {
                 if (f.producto === producto) bultos += f.bultos;
             });
+        });
+        var cubetas = bultos * CUBETAS_POR_BULTO;
+        return {
+            buffer: Math.ceil((cubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE),
+            piso: Math.ceil((cubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE)
+        };
+    }
+
+    /* Plegables por producto dentro de una sola sección:
+       igual que plegablesPorProducto pero solo con los
+       albaranes de esa sección. Se usa en las tablas del
+       PDF, una por sección. */
+    function plegablesPorProductoSeccion(seccion, producto) {
+        var bultos = 0;
+        leerAlbaranes(seccion).forEach(function (f) {
+            if (f.producto === producto) bultos += f.bultos;
         });
         var cubetas = bultos * CUBETAS_POR_BULTO;
         return {
@@ -1478,22 +1495,61 @@ if(btnGuardarAco) {
             var totalRuedines = totalBuffer + totalPiso;
             doc.text('Total general:  Buffer ' + totalBuffer + '  ·  Piso ' + totalPiso + '  ·  Cubetas ' + formatearCubetas(totalCubetas) + '  ·  Ruedines: ' + totalRuedines, 105, y, { align: 'center' });
             doc.setTextColor(0, 0, 0);
-            /* Desglose del material por producto: ropa es solo
-               paquetería, cuelga aparte y calzado aparte. Cada
-               grupo se redondea hacia arriba por separado, así
-               que la suma de los tres puede dar hasta dos
-               plegables más que el total general. */
-            var ropa = plegablesPorProducto('paqueteria');
-            var cuelga = plegablesPorProducto('cuelga');
-            var calz = plegablesPorProducto('calzado');
+            /* Desglose del material por producto y por sección:
+               dos tablas lado a lado, una por sección, con Ropa
+               (solo paquetería), Cuelga y Calzado, cada una con
+               sus plegables de Buffer y de Piso, más el total de
+               la sección. Cada renglón se redondea hacia arriba
+               por separado, así que la suma de los tres puede
+               dar hasta 2 plegables más que el total de la
+               sección en cada columna. */
             y += 7;
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(10);
-            doc.text('Ropa:  Buffer ' + ropa.buffer + '  ·  Piso ' + ropa.piso, 105, y, { align: 'center' });
-            y += 7;
-            doc.text('Cuelga:  Buffer ' + cuelga.buffer + '  ·  Piso ' + cuelga.piso, 105, y, { align: 'center' });
-            y += 7;
-            doc.text('Calzado:  Buffer ' + calz.buffer + '  ·  Piso ' + calz.piso, 105, y, { align: 'center' });
+            var anchoTablaDesglose = 87;
+            var yTablasDesglose = y;
+            var yFinTablasDesglose = y;
+            [['senora', 'SEÑORA', 15], ['caballero', 'CABALLERO', 108]].forEach(function (par) {
+                var seccion = par[0], tituloSeccion = par[1], xTabla = par[2];
+                var resSec = leerSeccion(seccion);
+                var ropaSec = plegablesPorProductoSeccion(seccion, 'paqueteria');
+                var cuelgaSec = plegablesPorProductoSeccion(seccion, 'cuelga');
+                var calzSec = plegablesPorProductoSeccion(seccion, 'calzado');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setFillColor(17, 17, 17);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(xTabla, yTablasDesglose - 5, anchoTablaDesglose, 10, 'F');
+                doc.text(tituloSeccion, xTabla + 4, yTablasDesglose + 2);
+                doc.setTextColor(0, 0, 0);
+                doc.autoTable({
+                    startY: yTablasDesglose + 6,
+                    head: [['Producto', 'Buffer', 'Piso']],
+                    body: [
+                        ['Ropa', String(ropaSec.buffer), String(ropaSec.piso)],
+                        ['Cuelga', String(cuelgaSec.buffer), String(cuelgaSec.piso)],
+                        ['Calzado', String(calzSec.buffer), String(calzSec.piso)],
+                        ['Total ' + (seccion === 'senora' ? 'Señora' : 'Caballero'), String(resSec.buffer), String(resSec.piso)]
+                    ],
+                    theme: 'grid',
+                    tableWidth: anchoTablaDesglose,
+                    margin: { left: xTabla, right: 210 - xTabla - anchoTablaDesglose },
+                    headStyles: { fillColor: [240, 240, 240], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
+                    bodyStyles: { halign: 'center', textColor: [40, 40, 40] },
+                    styles: { fontSize: 10, cellPadding: 3, lineColor: [220, 220, 220] },
+                    didParseCell: function (data) {
+                        if (data.section === 'body' && data.row.index === 3) {
+                            data.cell.styles.fontStyle = 'bold';
+                            data.cell.styles.fillColor = [240, 240, 240];
+                        }
+                    }
+                });
+                yFinTablasDesglose = Math.max(yFinTablasDesglose, doc.lastAutoTable.finalY);
+            });
+            y = yFinTablasDesglose + 4;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Cada renglón se redondea hacia arriba por separado; por eso la suma de los tres puede dar hasta 2 plegables más que el total de la sección.', 105, y, { align: 'center' });
+            doc.setTextColor(0, 0, 0);
             y += 8;
 
             /* --- Tablas por origen --- */

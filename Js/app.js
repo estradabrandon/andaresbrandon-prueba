@@ -1129,7 +1129,12 @@ if(btnGuardarAco) {
     /* Plegables por producto dentro de una sola sección:
        igual que plegablesPorProducto pero solo con los
        albaranes de esa sección. Se usa en las tablas del
-       PDF, una por sección. */
+       PDF, una por sección. Cada renglón se redondea hacia
+       ABAJO (se queda solo con los plegables completos)
+       para no inflar el número: las fracciones que sobran
+       (.5 de cuelga + .5 de calzado, por ejemplo) se suman
+       solo en el total de la sección, que se calcula aparte
+       con las cubetas exactas y se redondea hacia arriba. */
     function plegablesPorProductoSeccion(seccion, producto) {
         var bultos = 0;
         leerAlbaranes(seccion).forEach(function (f) {
@@ -1137,8 +1142,8 @@ if(btnGuardarAco) {
         });
         var cubetas = bultos * CUBETAS_POR_BULTO;
         return {
-            buffer: Math.ceil((cubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE),
-            piso: Math.ceil((cubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE)
+            buffer: Math.floor((cubetas * PCT_BUFFER) / CUBETAS_BUFFER_PLEGABLE),
+            piso: Math.floor((cubetas * PCT_PISO) / CUBETAS_PISO_PLEGABLE)
         };
     }
 
@@ -1499,10 +1504,11 @@ if(btnGuardarAco) {
                dos tablas lado a lado, una por sección, con Ropa
                (solo paquetería), Cuelga y Calzado, cada una con
                sus plegables de Buffer y de Piso, más el total de
-               la sección. Cada renglón se redondea hacia arriba
-               por separado, así que la suma de los tres puede
-               dar hasta 2 plegables más que el total de la
-               sección en cada columna. */
+               la sección. Cada renglón se redondea hacia abajo
+               (solo plegables completos); el total de la sección
+               se calcula con las cubetas exactas y se redondea
+               hacia arriba, por eso puede ser mayor que la suma
+               de los tres renglones. */
             y += 7;
             var anchoTablaDesglose = 87;
             var yTablasDesglose = y;
@@ -1548,7 +1554,9 @@ if(btnGuardarAco) {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
             doc.setTextColor(100, 100, 100);
-            doc.text('Cada renglón se redondea hacia arriba por separado; por eso la suma de los tres puede dar hasta 2 plegables más que el total de la sección.', 105, y, { align: 'center' });
+            doc.text('Cada renglón muestra solo plegables completos (se redondea hacia abajo).', 105, y, { align: 'center' });
+            y += 4;
+            doc.text('El total de la sección se calcula con las cubetas exactas, por eso puede ser mayor que la suma de los tres renglones.', 105, y, { align: 'center' });
             doc.setTextColor(0, 0, 0);
             y += 8;
 
